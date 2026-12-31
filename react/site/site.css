@@ -43,6 +43,7 @@ p, .checks { margin: 0; }
 .part .ph-card { width: min(100%, 460px); }
 .part:first-child h1 { font-size: clamp(30px, 4vw, 38px); }
 .part h3 { margin: 0 0 6px; font-size: 19px; }
+.ask p { margin: 0 0 10px; } .ask pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .rest { display: flex; flex-direction: column; gap: 48px; padding-top: 96px; }
 .rest > div { display: contents; }
 .story.flat { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 48px; } .story.flat .part { min-height: 0; padding: 0; align-items: stretch; justify-content: flex-start; } .story.flat .part .ph-card { width: auto; } .story.flat .rest { grid-column: 1 / -1; padding: 0; }

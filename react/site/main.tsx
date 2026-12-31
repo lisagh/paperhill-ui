@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import '../styles/styles.css';
 import '../paper/paper.css';
 import './site.css';
-import { Badge, Button, Card, Icon, Link, Notice, NumberField, Popover, RadioGroup, SegmentedControl, Select, Switch, TextField, ThemeProvider, contrast, createTheme, palettes, type ButtonColor, type Theme } from '../src';
+import { Badge, Button, Card, Icon, Link, Notice, NumberField, Popover, RadioGroup, SegmentedControl, Select, Switch, Tabs, TextField, ThemeProvider, contrast, createTheme, palettes, type ButtonColor, type Theme } from '../src';
 import { Hills } from '../paper';
 import { Gallery } from '../demo/gallery';
 import { Scene, sceneNames, type SceneName } from '../src/Scene';
@@ -86,13 +86,19 @@ function Everything() {
   );
 }
 
+/** For any assistant that can run commands. The skill file is part of the npm package. */
+const ask = "Install paperhill-ui from npm, read its skills/paperhill-ui/SKILL.md, and use it for this project's UI.";
+
 function Home({ look, theme, onPart }: { look: Look; theme: Theme; onPart: (part: Part) => void }) {
   const scenic = look.paper && look.theme !== 'own';
   const first = (
     <Card title="React components made of cut paper" headingLevel={1} layers={2}>
       {!scenic && look.paper && <Hills />}
       <p className="lead">{specs.length} accessible components and six moving scenes, for your own site. Free and open source.</p>
-      <Code label="Command to install">npm install paperhill-ui</Code>
+      <Tabs label="How to install" tabs={[
+        { value: 'assistant', label: 'AI assistant', content: <div className="ask"><p>Paste this into Claude Code, Codex or another assistant.</p><Code label="Request for an assistant">{ask}</Code></div> },
+        { value: 'npm', label: 'npm', content: <Code label="Command to install">npm install paperhill-ui</Code> },
+      ]} />
       <div className="row"><Button onClick={() => go('/components/Button')}>Try the components</Button><Button variant="secondary" onClick={() => toPart('autumn')}>See them at work</Button></div>
     </Card>
   );

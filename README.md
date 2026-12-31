@@ -2,7 +2,7 @@
 
 Accessible React components made of cut paper. **[See them and try them](https://lisagh.github.io/paperhill-ui/)**
 
-![The Paperhill UI website: a small paper village behind a paper card with two buttons](docs/village.webp)
+![The Paperhill UI website: a paper mountain with a cable car and a cabin, behind a paper card that says how to install it](docs/mountains.webp)
 
 - **47 components** for forms, navigation, dialogs, feedback and content. They use the browser's own buttons, checkboxes, dialogs and tables, and need nothing but React.
 - **Your colors.** One color is enough: the rest is worked out, and text stays readable in light and dark. Six ready palettes and eight button colors are included.
@@ -38,7 +38,7 @@ It works with React 18 and 19.
 
 `<Button color="teal">` uses one of eight colors, strong or soft, the same in every theme.
 
-![The same page in blue, with paper mountains in the snow](docs/mountains.webp)
+![The same page further down: a paper village in autumn colors, with a small shop made of the components](docs/village.webp)
 
 ## Try it
 
@@ -126,7 +126,7 @@ npm run build:react  # the package, in react/dist
 | `react/` | The package: components, styles, paper, skill, tests and website |
 | `src/` | An experiment: the same components for [React Native](docs/react-native.md) |
 | `tokens/`, `platforms/` | Its design values, and the files made from them |
-| `paper-demo/` | The six paper scenes (`kit.js` has what four of them share), and an unchanged copy of papercraft that draws them |
+| `paper-demo/` | The six paper scenes (`kit.js` has what five of them share), and an unchanged copy of papercraft that draws them |
 
 ## Thanks
 

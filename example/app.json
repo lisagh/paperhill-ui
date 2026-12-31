@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Component example",
+    "slug": "paperhill-ui-example",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "bundleIdentifier": "dev.example.componentlibrary" },
+    "android": { "package": "dev.example.componentlibrary" },
+    "web": { "output": "single" }
+  }
+}

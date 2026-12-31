@@ -1,0 +1,13 @@
+node_modules/
+example/node_modules/
+example/.expo/
+example/dist/
+example/ios/
+example/android/
+.DS_Store
+react/dist
+react/site/dist
+
+# Kept on this computer only
+给 Lisha 的设计决定.md
+paper-demo/saved/

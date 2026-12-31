@@ -1,0 +1,43 @@
+/* Generated from tokens/tokens.json. Do not edit; run: npm run tokens */
+:root {
+  --ph-surface: #ffffff;
+  --ph-surface-subtle: #f6f7f9;
+  --ph-text: #13171f;
+  --ph-text-muted: #4a515e;
+  --ph-border-field: #6b7280;
+  --ph-border-subtle: #d8dce2;
+  --ph-accent: #1b5ad0;
+  --ph-accent-pressed: #1445a5;
+  --ph-on-accent: #ffffff;
+  --ph-focus: #1445a5;
+  --ph-danger: #b3231e;
+  --ph-on-danger: #ffffff;
+  --ph-space-xs: 4px;
+  --ph-space-sm: 8px;
+  --ph-space-md: 16px;
+  --ph-space-lg: 24px;
+  --ph-radius: 8px;
+  --ph-control-height: 48px;
+  --ph-border: 1px;
+  --ph-focus-ring: 3px;
+  --ph-font-body: 16px;
+  --ph-font-small: 14px;
+  --ph-font-title: 24px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ph-surface: #13171f;
+    --ph-surface-subtle: #1f242e;
+    --ph-text: #f6f7f9;
+    --ph-text-muted: #949dab;
+    --ph-border-field: #949dab;
+    --ph-border-subtle: #313743;
+    --ph-accent: #93b9ff;
+    --ph-accent-pressed: #ffffff;
+    --ph-on-accent: #13171f;
+    --ph-focus: #ffffff;
+    --ph-danger: #ffa9a4;
+    --ph-on-danger: #13171f;
+  }
+}

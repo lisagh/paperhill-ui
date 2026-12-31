@@ -1,0 +1,51 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { existsSync } from 'node:fs';
+import * as library from '../src';
+import { Scene, sceneNames } from '../src/Scene';
+
+let less = false;
+const play = vi.fn(() => Promise.resolve()), pause = vi.fn();
+beforeEach(() => {
+  less = false; play.mockClear(); pause.mockClear();
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduced-motion') && less, addEventListener() {}, removeEventListener() {} }));
+  Object.assign(HTMLMediaElement.prototype, { play, pause, load() {} });
+});
+afterEach(cleanup);
+const films = () => [...document.querySelectorAll('video')].map((video) => video.getAttribute('src'));
+
+it('shows the picture and plays by itself, with the words on top', () => {
+  render(<Scene name="coast"><h1>Hello</h1></Scene>);
+  expect(document.querySelector('img')!.getAttribute('src')).toBe('/scenes/coast-wide-1440.webp');
+  expect(films()).toEqual(['/scenes/coast-wide-loop.mp4', '/scenes/coast-wide-open.mp4']);
+  expect(play).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('heading', { name: 'Hello' })).toBeTruthy();
+  expect(screen.queryByRole('img')).toBeNull();
+});
+
+it('stays a picture for someone who asked for less motion, unless the page says otherwise', () => {
+  less = true;
+  const { rerender } = render(<Scene name="camp" />);
+  expect(films()).toEqual([]);
+  rerender(<Scene name="camp" moving />);
+  expect(films()).toHaveLength(2);
+});
+
+it('stops, goes on, and changes to another scene', () => {
+  const { rerender, unmount } = render(<Scene name="village" files="./s/" shape="tall" label="A village" />);
+  expect(screen.getByRole('img', { name: 'A village' }).getAttribute('src')).toBe('./s/village-tall-1080.webp');
+  pause.mockClear();
+  rerender(<Scene name="village" files="./s/" shape="tall" moving={false} />);
+  expect(pause).toHaveBeenCalled();
+  expect(films()).toHaveLength(2);
+  rerender(<Scene name="forest" files="./s/" shape="tall" moving />);
+  expect(films()).toEqual(['./s/forest-tall-loop.mp4', './s/forest-tall-open.mp4']);
+  unmount();
+  expect(films()).toEqual([]);
+});
+
+it('is an entry of its own', () => expect(Object.keys(library)).not.toContain('Scene'));
+
+it.each(sceneNames)('has all files for %s', (name) => {
+  for (const part of ['wide-1440.webp', 'wide-2560.webp', 'wide-open.mp4', 'wide-loop.mp4', 'tall-1080.webp', 'tall-open.mp4', 'tall-loop.mp4']) expect(existsSync(`react/site/public/scenes/${name}-${part}`), part).toBe(true);
+});

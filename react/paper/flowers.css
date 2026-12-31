@@ -1,0 +1,25 @@
+/*
+  Flowers: an option for the paper style. paper.css does not need this file.
+
+  Import it after paper.css and put <Flowers /> inside a Card. The colors come from theme's sheet
+  colors. place="hills" sits on the hills of a Card that has them; place="corner" hangs over a Card's top right corner.
+*/
+@import '../../paper-demo/paper/flower-cuts.css';
+
+.ph-flower { position: absolute; width: var(--size); height: var(--size); pointer-events: none; filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--_shadow) 45%, transparent)) drop-shadow(1px 2px 2px color-mix(in srgb, var(--_shadow) 32%, transparent)) drop-shadow(3px 7px 9px color-mix(in srgb, var(--_shadow) 20%, transparent)); }
+.ph-flower > * { position: absolute; inset: 0; filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--_shadow) 50%, transparent)) drop-shadow(1px 2px 2px color-mix(in srgb, var(--_shadow) 40%, transparent)); }
+.ph-flower > :nth-child(1) { --cut: var(--leaf-1); }
+.ph-flower > :nth-child(2) { --c: var(--_card); --cut: var(--leaf-2); inset: 15%; }
+.ph-flower > :nth-child(3) { --c: var(--_sheet-2); --cut: var(--leaf-3); inset: 29%; }
+
+.ph-flower.ph-hills-1 { --size: 104px; --c: var(--_sheet-3); right: 18px; top: 44px; }
+.ph-flower.ph-hills-2 { --size: 62px; --c: var(--_sheet-1); right: 104px; top: 82px; }
+.ph-flower.ph-corner-1 { --size: 92px; --c: var(--_sheet-1); right: -18px; top: -22px; }
+.ph-flower.ph-corner-2 { --size: 58px; --c: var(--_sheet-3); right: 58px; top: -18px; }
+/* On a phone they are smaller, so that they stay off the title. */
+@media (max-width: 500px) {
+  .ph-flower.ph-hills-1 { --size: 66px; right: 8px; top: 14px; }
+  .ph-flower.ph-hills-2 { --size: 42px; right: 66px; top: 36px; }
+  .ph-flower.ph-corner-1 { --size: 56px; right: -10px; top: -22px; }
+  .ph-flower.ph-corner-2 { --size: 38px; right: 38px; top: -20px; }
+}

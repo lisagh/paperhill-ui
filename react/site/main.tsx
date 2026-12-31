@@ -1,0 +1,264 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+// @ts-expect-error The library does not install react-dom's types, and only the pages need them.
+import { createRoot } from 'react-dom/client';
+import '../styles/styles.css';
+import '../paper/paper.css';
+import './site.css';
+import { Badge, Button, Card, Icon, Link, Notice, NumberField, Popover, RadioGroup, SegmentedControl, Select, Switch, TextField, ThemeProvider, contrast, createTheme, palettes, type ButtonColor, type Theme } from '../src';
+import { Hills } from '../paper';
+import { Gallery } from '../demo/gallery';
+import { Scene, sceneNames, type SceneName } from '../src/Scene';
+import { movesAtFirst, showScene } from './scene';
+import { importsFor, specs, startValues, type Control, type Spec, type Value } from './specs';
+
+/* ---- The look: chosen once, used on every page ---- */
+const looks = {
+  autumn: { name: 'Village', back: '#c9b27e' }, blue: { name: 'Blue', back: '#dbe6f1' }, green: { name: 'Green', back: '#abb879' }, graphite: { name: 'Graphite', back: '#bebcb3' },
+  berry: { name: 'Berry', back: '#a79bb5' }, night: { name: 'Night', back: '#102d3b' },
+} as const;
+type Ready = keyof typeof looks;
+/** The palettes that have a paper world behind the page. */
+const scenes: Partial<Record<Look['theme'], SceneName>> = { autumn: 'village', blue: 'mountain', green: 'forest', graphite: 'coast', berry: 'lavender', night: 'camp' };
+type Look = { theme: Ready | 'own'; color: string; dark: boolean; paper: boolean; moving: boolean };
+
+/* ---- Small parts ---- */
+const Logo = () => (
+  <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><clipPath id="logo"><path d="M2 3 30 1.500 31 30 1 31z" /></clipPath><g clipPath="url(#logo)"><path fill="#2f7f78" d="M0 0h32v32H0z" /><path fill="#c9512f" d="M0 18c7-8 12-5 17-2s10 2 15-2v18H0z" /><path fill="#f3bd57" d="M0 25c8-5 14-1 20-1s9-2 12-3v11H0z" /></g></svg>
+);
+
+function Code({ children, label }: { children: string; label: string }) {
+  const [copied, setCopied] = useState('');
+  useEffect(() => { if (copied) { const timer = setTimeout(() => setCopied(''), 2500); return () => clearTimeout(timer); } }, [copied]);
+  const copy = () => navigator.clipboard.writeText(children).then(() => setCopied('Copied.'), () => setCopied('Your browser did not allow it. Select the code instead.'));
+  return (
+    <div className="code">
+      <pre tabIndex={0} role="region" aria-label={label}><code>{children}</code></pre>
+      <div className="row"><Button variant="secondary" onClick={copy} aria-label={`Copy: ${label}`}>Copy</Button><span role="status">{copied}</span></div>
+    </div>
+  );
+}
+
+function Knob({ control, value, onChange }: { control: Control; value: Value; onChange: (value: Value) => void }) {
+  const { label, type, options = [] } = control;
+  if (type === 'switch') return <Switch label={label} on={!!value} onChange={onChange} />;
+  if (type === 'number') return <NumberField label={label} value={Number(value)} min={control.min} max={control.max} onChange={onChange} />;
+  if (type === 'text') return <TextField label={label} value={String(value)} onChange={onChange} />;
+  const choices = options.map((option) => ({ value: option, label: option }));
+  return options.length <= 3 ? <SegmentedControl label={label} options={choices} value={String(value)} onChange={onChange} /> : <Select label={label} options={choices} value={String(value)} onChange={onChange} />;
+}
+
+function Playground({ spec }: { spec: Spec }) {
+  const [values, setValues] = useState(() => startValues(spec));
+  const code = spec.code(values), controls = Object.entries(spec.controls ?? {});
+  return (
+    <div className="play">
+      <Card title="Try it" className="stage"><div className="example">{spec.show(values)}</div></Card>
+      {controls.length > 0 && (
+        <Card title="Change it" className="knobs">
+          {controls.map(([name, control]) => <Knob key={name} control={control} value={values[name]!} onChange={(value) => setValues((now) => ({ ...now, [name]: value }))} />)}
+          <div><Button variant="secondary" onClick={() => setValues(startValues(spec))}>Start again</Button></div>
+        </Card>
+      )}
+      <Card title="Use it" className="use"><Code label={`Code for ${spec.name}`}>{`import { ${importsFor(code).join(', ')} } from 'paperhill-ui';\n\n${code}`}</Code></Card>
+    </div>
+  );
+}
+
+/* ---- Pages ---- */
+const buttonColors: ButtonColor[] = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'gray'];
+
+function Home({ scene }: { scene: boolean }) {
+  return (
+    <>
+      <div className={scene ? 'hero over-scene' : 'hero'}>
+        <Card title="Interfaces made of cut paper" headingLevel={1} layers={2}>
+          {!scene && <Hills />}
+          <p className="lead">41 accessible React components, in your colors.</p>
+          <div className="row"><Button onClick={() => go('/components/Button')}>Try the components</Button><Button variant="secondary" onClick={() => go('/start')}>Get started</Button></div>
+        </Card>
+      </div>
+      <Card title="Eight button colors">
+        <p>Strong or soft, the same in every theme.</p>
+        <div className="row colors">{buttonColors.map((color) => <Button key={color} color={color}>{color}</Button>)}</div>
+        <div className="row colors">{buttonColors.map((color) => <Button key={color} color={color} variant="secondary">{color}</Button>)}</div>
+      </Card>
+      <Gallery />
+    </>
+  );
+}
+
+const about: Record<SceneName, string> = { village: 'Village', mountain: 'Snow mountains', forest: 'Forest stream', coast: 'Lighthouse coast', lavender: 'Lavender fields', camp: 'Moonlit camp' };
+const parts = ['wide-1440.webp', 'wide-2560.webp', 'wide-open.mp4', 'wide-loop.mp4', 'tall-1080.webp', 'tall-open.mp4', 'tall-loop.mp4'];
+
+function Scenes({ first }: { first: SceneName }) {
+  const [name, setName] = useState(first), [moving, setMoving] = useState(movesAtFirst);
+  return (
+    <div className="stack">
+      <Card title="Scenes" headingLevel={1} layers={2}><p className="lead">Six paper worlds that fold open by themselves. Use one alone: it needs no theme, no style sheet and no other component.</p></Card>
+      <div className="play">
+        <Card title="Try it" className="stage"><Scene key={name} name={name} files="./scenes" shape="wide" moving={moving} label={about[name]} className="preview" /></Card>
+        <Card title="Change it" className="knobs">
+          <Select label="Scene" options={sceneNames.map((value) => ({ value: value as string, label: about[value] }))} value={name} onChange={(value) => setName(value as SceneName)} />
+          <Switch label="Moving" on={moving} onChange={setMoving} />
+        </Card>
+        <Card title="Use it" className="use">
+          <p>1. Save these seven files in <code>public/scenes</code> of your project. They are kept out of the package, so that nobody loads films they do not use.</p>
+          <ul className="files">{parts.map((part) => <li key={part}><a href={`./scenes/${name}-${part}`} download>{`${name}-${part}`}</a></li>)}</ul>
+          <p>2. Put the scene where you want it.</p>
+          <Code label={`Code for the scene ${about[name]}`}>{`import { Scene } from 'paperhill-ui/scene';\n\n<Scene name="${name}"${moving ? '' : ' moving={false}'} style={{ height: 480 }}>\n  <h1>Your words on top</h1>\n</Scene>`}</Code>
+          <p>Behind a whole page:</p>
+          <Code label="Code for a scene behind the page">{`<Scene name="${name}" style={{ position: 'fixed', inset: 0, zIndex: -1 }} />`}</Code>
+          <p>It shows a picture first and rests when it is out of sight. For people who asked for less motion, it stays a picture. Give everyone else a switch too: set <code>moving</code> to false to stop it.</p>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+const groups = [...new Set(specs.map((spec) => spec.group))];
+
+function Components({ name }: { name: string }) {
+  const spec = specs.find((one) => one.name.toLowerCase() === name.toLowerCase()) ?? specs[0]!;
+  const [query, setQuery] = useState('');
+  const found = specs.filter((one) => one.name.toLowerCase().includes(query.trim().toLowerCase()));
+  return (
+    <div className="columns">
+      <Card title="Components" className="side">
+        <div className="small"><Select label="Component" options={specs.map((one) => ({ value: one.name, label: one.name }))} value={spec.name} onChange={(next) => go(`/components/${next}`)} /></div>
+        <nav aria-label="Components" className="large">
+          <TextField label="Find" value={query} onChange={setQuery} />
+          {groups.map((group) => {
+            const here = found.filter((one) => one.group === group);
+            return here.length > 0 && <div key={group}><h3>{group}</h3><ul>{here.map((one) => <li key={one.name}><a href={`#/components/${one.name}`} aria-current={one === spec ? 'page' : undefined}>{one.name}</a></li>)}</ul></div>;
+          })}
+          {found.length === 0 && <p>No component has this name.</p>}
+        </nav>
+      </Card>
+      <div className="stack">
+        <Card title={spec.name} headingLevel={1} layers={2}><p className="lead">{spec.text}</p></Card>
+        <Playground key={spec.name} spec={spec} />
+      </div>
+    </div>
+  );
+}
+
+function Colors({ look, change, theme }: { look: Look; change: (part: Partial<Look>) => void; theme: Theme }) {
+  const own = look.theme === 'own';
+  const name = own ? `createTheme('${look.color}'${look.dark ? ", { mode: 'dark' }" : ''})` : `palettes.${look.theme}`;
+  const moved = own && theme.accent.toLowerCase() !== look.color.toLowerCase();
+  return (
+    <div className="stack">
+      <Card title="Colors" headingLevel={1} layers={2}>
+        <p className="lead">Pick a ready theme, or give one color and let the library work out the rest. The whole site changes with it.</p>
+        <div className="themes" role="group" aria-label="Themes">
+          {(Object.keys(looks) as Ready[]).map((key) => {
+            const t = palettes[key];
+            return (
+              <button key={key} type="button" className="theme" aria-pressed={look.theme === key} onClick={() => change({ theme: key })}>
+                <span className="swatches" aria-hidden="true">{[t.accent, t.paper?.sheet1 ?? t.focus, t.paper?.sheet2 ?? t.surfaceSubtle, t.paper?.sheet3 ?? t.borderField, t.surface].map((color, i) => <i key={i} style={{ background: color }} />)}</span>
+                <b>{looks[key].name}</b>{look.theme === key && <Icon name="check" />}
+              </button>
+            );
+          })}
+        </div>
+      </Card>
+      <div className="play">
+        <Card title="Your own color">
+          <div className="own">
+            <label htmlFor="own-color">Color</label>
+            <input id="own-color" type="color" value={look.color} onChange={(event) => change({ theme: 'own', color: event.target.value })} />
+          </div>
+          <TextField label="Or type it" help="Six digits, such as #2c5f4a." key={look.color} defaultValue={look.color} onChange={(value) => { if (/^#[0-9a-f]{6}$/i.test(value) && value !== look.color) change({ theme: 'own', color: value }); }} />
+          <Switch label="Dark" on={own && look.dark} onChange={(dark) => change({ theme: 'own', dark })} />
+          {moved && <Notice title="Changed a little">{`${look.color} is too ${look.dark ? 'dark' : 'light'} to read here, so the theme uses ${theme.accent}.`}</Notice>}
+        </Card>
+        <Card title="Can people read it?">
+          <ul className="checks">
+            {([['Text on paper', theme.text, theme.surface], ['Quiet text on paper', theme.textMuted, theme.surface], ['Words on a main button', theme.onAccent, theme.accent], ['Words on a second button', theme.text, theme.surfaceSubtle]] as const).map(([what, a, b]) => (
+              <li key={what}><span className="sample" style={{ color: a, background: b }}>Aa</span><span>{what}</span><Badge tone={contrast(a, b) >= 4.5 ? 'success' : 'danger'}>{`${contrast(a, b).toFixed(1)} to 1`}</Badge></li>
+            ))}
+          </ul>
+          <p>Text needs at least 4.5 to 1.</p>
+        </Card>
+        <Card title="Use it" className="use"><Code label="Code for this theme">{`import { ThemeProvider, ${own ? 'createTheme' : 'palettes'} } from 'paperhill-ui/theme';\n\n<ThemeProvider theme={${name}}${look.paper ? ' className="ph-paper"' : ''}>\n  {children}\n</ThemeProvider>`}</Code></Card>
+      </div>
+    </div>
+  );
+}
+
+function Start() {
+  return (
+    <div className="stack narrow">
+      <Card title="Get started" headingLevel={1} layers={2}>
+        <p className="lead">For React 18 and 19, on the web. It needs nothing else.</p>
+        <Notice tone="warning" title="Not on npm yet">For now, build it from a copy of the repository.</Notice>
+      </Card>
+      <Card title="1. Build and install"><Code label="Commands to install">{'cd paperhill-ui && npm install && npm run build:react\ncd ../your-app && npm install ../paperhill-ui/react'}</Code></Card>
+      <Card title="2. Put it around your app"><Code label="Code to set it up">{`import 'paperhill-ui/styles.css';\nimport 'paperhill-ui/paper.css';   // leave this out for the plain look\nimport { ThemeProvider, palettes } from 'paperhill-ui/theme';\n\n<ThemeProvider theme={palettes.autumn} className="ph-paper">\n  <App />\n</ThemeProvider>`}</Code></Card>
+      <Card title="3. Let your AI assistant do the rest">
+        <p>The package has a skill, a file that tells an assistant how to use the library. For Claude Code, copy it into your project:</p>
+        <Code label="Command to add the skill">{'mkdir -p .claude/skills && cp -R node_modules/paperhill-ui/skills/paperhill-ui .claude/skills/'}</Code>
+        <p>Then ask, for example: “Make a sign-up form with Paperhill UI. Our color is #2c5f4a.”</p>
+      </Card>
+      <Card title="What is tested">
+        <p>Every component is tested automatically against the WCAG 2.2 A and AA rules that a program can check, and used with a keyboard and a mouse in Chromium, Firefox and WebKit, the engine of Safari.</p>
+        <p>Not tried yet: screen readers and Android.</p>
+      </Card>
+    </div>
+  );
+}
+
+/* ---- The frame ---- */
+const go = (path: string) => { location.hash = path; };
+const read = () => location.hash.replace(/^#/, '').split('/').filter(Boolean);
+const pages = [['', 'Home'], ['components', 'Components'], ['colors', 'Colors'], ['scenes', 'Scenes'], ['start', 'Start']] as const;
+
+function App() {
+  const [[page = '', name = 'Button'], setPath] = useState(read);
+  const [look, setLook] = useState<Look>({ theme: 'autumn', color: '#2c5f4a', dark: false, paper: true, moving: movesAtFirst });
+  const change = (part: Partial<Look>) => setLook((now) => ({ ...now, ...part }));
+  const main = useRef<HTMLElement>(null), first = useRef(true);
+  const theme = useMemo(() => (look.theme === 'own' ? createTheme(look.color, { mode: look.dark ? 'dark' : 'light' }) : palettes[look.theme]), [look]);
+  const scene = (look.paper && scenes[look.theme]) || null;
+
+  useEffect(() => { const listen = () => setPath(read()); addEventListener('hashchange', listen); return () => removeEventListener('hashchange', listen); }, []);
+  useEffect(() => {
+    const title = page === 'components' ? name : pages.find(([key]) => key === page)?.[1];
+    document.title = title && title !== 'Home' ? `${title} – Paperhill UI` : 'Paperhill UI';
+    // A new page starts at its top, also for the keyboard and screen readers.
+    if (first.current) { first.current = false; return; }
+    scrollTo(0, 0); main.current?.focus({ preventScroll: true });
+  }, [page, name]);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.background = look.theme === 'own' || !look.paper ? theme.surface : looks[look.theme].back;
+    root.style.colorScheme = look.theme === 'night' || (look.theme === 'own' && look.dark) ? 'dark' : 'light';
+  }, [look, theme]);
+  // It moves on the first page only: the other pages are for reading.
+  useEffect(() => showScene(scene, look.moving && page === ''), [scene, look.moving, page]);
+
+  const body: ReactNode = page === 'components' ? <Components name={name} /> : page === 'colors' ? <Colors look={look} change={change} theme={theme} /> : page === 'scenes' ? <Scenes first={scene ?? 'village'} /> : page === 'start' ? <Start /> : <Home scene={!!scene} />;
+  return (
+    <ThemeProvider theme={theme} className={look.paper ? 'ph-paper' : undefined}>
+      <a className="skip" href="#main" onClick={(event) => { event.preventDefault(); main.current?.focus(); }}>Skip to the content</a>
+      <header>
+        <i className="ph-cut strip" aria-hidden="true" />
+        <a className="brand" href="#/"><Logo />Paperhill UI</a>
+        <nav aria-label="Site">{pages.map(([key, label]) => <a key={key} href={`#/${key}`} aria-current={key === page ? 'page' : undefined}>{label}</a>)}</nav>
+        <Popover label="Theme" title="Theme">
+          <RadioGroup label="Colors" options={[...(Object.keys(looks) as Ready[]).map((key) => ({ value: key as string, label: looks[key].name })), { value: 'own', label: 'Your own' }]} value={look.theme} onChange={(value) => change({ theme: value as Look['theme'] })} />
+          <Switch label="Paper style" on={look.paper} onChange={(paper) => change({ paper })} />
+          {scene && <Switch label="Moving background" on={look.moving} onChange={(moving) => change({ moving })} />}
+        </Popover>
+      </header>
+      <div className="page">
+        <main id="main" ref={main} tabIndex={-1}>{body}</main>
+        <footer><Card title="About" layers={0}>
+          <p>MIT license. Made by Lisha Chen. Inspired by <Link href="https://github.com/xikhar/papercraft">papercraft</Link> by xikhar, which also draws the paper scenes (MIT). Drawn with <Link href="https://threejs.org">three.js</Link> (MIT). Set in <Link href="https://github.com/jpt/barlow">Barlow</Link> (SIL Open Font License). <Link href="./licenses.txt">All licenses</Link></p>
+        </Card></footer>
+      </div>
+    </ThemeProvider>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(<App />);

@@ -1,0 +1,3 @@
+paper-demo/vendor/** linguist-vendored
+*.mp4 binary
+*.webp binary

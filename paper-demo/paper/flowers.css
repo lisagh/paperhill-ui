@@ -1,0 +1,19 @@
+/*
+  Flowers: an option for the paper style. paper.css does not need this file.
+
+  Import it after paper.css and put <Flowers /> (Cut.tsx) inside a Card. The colors come from the page's --sheet
+  colors. place="hills" sits on the hills of a Card that has them; place="corner" hangs over a Card's top right corner.
+*/
+@import './flower-cuts.css';
+
+.flower { position: absolute; width: var(--size); height: var(--size); pointer-events: none; filter: drop-shadow(0 1px 0 rgb(var(--shadow) / .45)) drop-shadow(1px 2px 2px rgb(var(--shadow) / .32)) drop-shadow(3px 7px 9px rgb(var(--shadow) / .2)); }
+.flower > * { position: absolute; inset: 0; filter: drop-shadow(0 1px 0 rgb(var(--shadow) / .5)) drop-shadow(1px 2px 2px rgb(var(--shadow) / .4)); }
+.flower > :nth-child(1) { --cut: var(--leaf-1); }
+.flower > :nth-child(2) { --c: var(--card); --cut: var(--leaf-2); inset: 15%; }
+.flower > :nth-child(3) { --c: var(--sheet-2); --cut: var(--leaf-3); inset: 29%; }
+
+.flower.hills-1 { --size: 104px; --c: var(--sheet-3); right: 18px; top: 44px; }
+.flower.hills-2 { --size: 62px; --c: var(--sheet-1); right: 104px; top: 82px; }
+.flower.corner-1 { --size: 92px; --c: var(--sheet-1); right: -18px; top: -22px; }
+.flower.corner-2 { --size: 58px; --c: var(--sheet-3); right: 58px; top: -18px; }
+@media (max-width: 500px) { .flower.corner-1 { right: -8px; } .flower.hills-2 { right: 96px; top: 34px; } }

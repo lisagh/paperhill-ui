@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from tokens/tokens.json. Do not edit; run: npm run tokens -->
+<resources>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_subtle">#F6F7F9</color>
+    <color name="text">#13171F</color>
+    <color name="text_muted">#4A515E</color>
+    <color name="border_field">#6B7280</color>
+    <color name="border_subtle">#D8DCE2</color>
+    <color name="accent">#1B5AD0</color>
+    <color name="accent_pressed">#1445A5</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="focus">#1445A5</color>
+    <color name="danger">#B3231E</color>
+    <color name="on_danger">#FFFFFF</color>
+</resources>

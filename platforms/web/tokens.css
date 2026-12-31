@@ -1,0 +1,43 @@
+/* Generated from tokens/tokens.json. Do not edit; run: npm run tokens */
+:root {
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f6f7f9;
+  --color-text: #13171f;
+  --color-text-muted: #4a515e;
+  --color-border-field: #6b7280;
+  --color-border-subtle: #d8dce2;
+  --color-accent: #1b5ad0;
+  --color-accent-pressed: #1445a5;
+  --color-on-accent: #ffffff;
+  --color-focus: #1445a5;
+  --color-danger: #b3231e;
+  --color-on-danger: #ffffff;
+  --size-space-xs: 4px;
+  --size-space-sm: 8px;
+  --size-space-md: 16px;
+  --size-space-lg: 24px;
+  --size-radius: 8px;
+  --size-control-height: 48px;
+  --size-border: 1px;
+  --size-focus-ring: 3px;
+  --size-font-body: 16px;
+  --size-font-small: 14px;
+  --size-font-title: 24px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-surface: #13171f;
+    --color-surface-subtle: #1f242e;
+    --color-text: #f6f7f9;
+    --color-text-muted: #949dab;
+    --color-border-field: #949dab;
+    --color-border-subtle: #313743;
+    --color-accent: #93b9ff;
+    --color-accent-pressed: #ffffff;
+    --color-on-accent: #13171f;
+    --color-focus: #ffffff;
+    --color-danger: #ffa9a4;
+    --color-on-danger: #13171f;
+  }
+}

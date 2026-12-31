@@ -1,0 +1,208 @@
+/*
+  Paperhill UI, the paper style: a skin for the React components. Import it after styles.css and put class="ph-paper" around them.
+
+    sheet    a piece with scissor-cut edges: a grain, an outline (cuts.css) and a shadow
+    raised   a small piece lying on the page
+    cut out  a hole with lighter paper underneath
+    flat     a dashed line, not cut yet: disabled, not reached, empty
+
+  The look is inspired by papercraft by xikhar: https://github.com/xikhar/papercraft
+*/
+@import '../../paper-demo/paper/cuts.css';
+@font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url('../../paper-demo/paper/font/barlow-400.ttf'); }
+@font-face { font-family: Barlow; font-weight: 600 700; font-display: swap; src: url('../../paper-demo/paper/font/barlow-600.ttf'); }
+
+/*
+  Every color comes from the theme (--ph-…), so one accent color is enough. To choose a paper color yourself, set
+  --paper-card, --paper-lifted, --paper-ink, --paper-sheet-1 to -3, --paper-note, --paper-note-ink or --paper-shadow.
+  --paper-font: inherit keeps the site's font. Names that start with --_ are private.
+*/
+:root {
+  --paper-grain-warm: url('../../paper-demo/paper/paper.png');
+  --paper-grain-plain: url('../../paper-demo/paper/paper-plain.png');   /* suits white and very pale sheets */
+}
+.ph-paper {
+  --_lifted: var(--paper-lifted, var(--ph-surface));
+  --_card: var(--paper-card, color-mix(in srgb, var(--ph-accent) 3%, var(--ph-surface)));
+  --_ink: var(--paper-ink, var(--ph-text));
+  --_sheet-1: var(--paper-sheet-1, var(--ph-accent));
+  --_sheet-2: var(--paper-sheet-2, color-mix(in srgb, var(--ph-accent) 27%, var(--ph-surface)));
+  --_sheet-3: var(--paper-sheet-3, color-mix(in srgb, var(--ph-accent) 60%, var(--ph-surface)));
+  --_note: var(--paper-note, #f8e6ad); --_note-ink: var(--paper-note-ink, #1e2733);
+  --_shadow: var(--paper-shadow, color-mix(in srgb, var(--ph-accent) 35%, #1c1f24));
+  --_grain: var(--paper-grain, var(--paper-grain-plain));
+  --_cut-edge: inset 0 1.5px 0 color-mix(in srgb, var(--ph-border-field) 88%, var(--_ink)), 0 0 0 1px color-mix(in srgb, var(--_ink) 16%, transparent);
+  --_dashed: 1.5px dashed color-mix(in srgb, var(--_ink) 60%, transparent);
+  --_lift: drop-shadow(0 1px 0 color-mix(in srgb, var(--_shadow) 55%, transparent)) drop-shadow(0 2px 0 color-mix(in srgb, var(--_shadow) 30%, transparent)) drop-shadow(2px 4px 3px color-mix(in srgb, var(--_shadow) 30%, transparent)) drop-shadow(5px 10px 9px color-mix(in srgb, var(--_shadow) 20%, transparent));
+  --_press: drop-shadow(0 1px 0 color-mix(in srgb, var(--_shadow) 50%, transparent)) drop-shadow(0 1px 1px color-mix(in srgb, var(--_shadow) 25%, transparent)) drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent);
+  --_lie: drop-shadow(0 1px 0 color-mix(in srgb, var(--_shadow) 50%, transparent)) drop-shadow(1px 2px 2px color-mix(in srgb, var(--_shadow) 32%, transparent)) drop-shadow(3px 6px 8px color-mix(in srgb, var(--_shadow) 20%, transparent));
+  color: var(--_ink); font-family: var(--paper-font, Barlow, 'Avenir Next', 'Segoe UI', sans-serif);
+}
+
+/* ---- Sheets: the element throws the shadow, and the cut paper lies under its words ---------------------------------- */
+/* :where() counts for nothing, so the rules for single components below win. */
+.ph-paper :where(.ph-button, .ph-popup, .ph-sheet, .ph-notice, .ph-toast, .ph-tabpanel, .ph-accordion-item, .ph-tag, .ph-card-face, .ph-card-sheet, .ph-tab, .ph-segment:has(:checked), .ph-page[aria-current], .ph-day[aria-pressed='true']) { --_paper: var(--_lifted); filter: var(--_lie); }
+.ph-paper :is(.ph-button, .ph-popup, .ph-sheet, .ph-notice, .ph-toast, .ph-tabpanel, .ph-accordion-item, .ph-tag, .ph-card-face, .ph-card-sheet, .ph-tab, .ph-segment:has(:checked), .ph-page[aria-current], .ph-day[aria-pressed='true']) { isolation: isolate; border-color: transparent; background: none; }
+.ph-paper :is(.ph-button, .ph-sheet, .ph-notice, .ph-tabpanel, .ph-accordion-item, .ph-tag, .ph-tab, .ph-segment, .ph-page, .ph-day) { position: relative; }
+.ph-paper :where(.ph-button, .ph-popup, .ph-sheet, .ph-notice, .ph-toast, .ph-tabpanel, .ph-accordion-item, .ph-tag, .ph-card-face, .ph-card-sheet, .ph-tab, .ph-segment:has(:checked), .ph-page[aria-current], .ph-day[aria-pressed='true'])::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut, var(--cut-row));
+  background: var(--_grain) 0 0 / 320px var(--_paper); background-blend-mode: hard-light;   /* middle grey leaves the color alone, so contrast stays what it was */
+  box-shadow: inset 1.5px 2px 0 rgb(255 246 220 / .45);
+}
+
+/* ---- Button: a card you can press down ---- */
+.ph-paper .ph-button { --_paper: var(--ph-fill); --cut: var(--cut-button); filter: var(--_lift); transition: filter .16s ease-out, transform .16s ease-out; }
+.ph-paper .ph-button::before { inset: -1px; box-shadow: inset 1.5px 2px 0 rgb(255 244 214 / .32), inset -1px -1.5px 0 color-mix(in srgb, var(--_shadow) 22%, transparent); }
+.ph-paper .ph-button:not(:disabled, [aria-disabled='true']):hover { transform: translateY(-1px); }
+.ph-paper .ph-button:not(:disabled, [aria-disabled='true']):active { transform: translateY(2px); filter: var(--_press); opacity: 1; transition-duration: .05s; }
+.ph-paper .ph-button:is(:disabled, [aria-disabled='true']):not([aria-busy='true']) { border: var(--_dashed); color: var(--_ink); filter: none; opacity: 1; }
+.ph-paper .ph-button:is(:disabled, [aria-disabled='true']):not([aria-busy='true'])::before { display: none; }
+.ph-paper .ph-button[aria-busy='true'] { transform: translateY(1px); filter: var(--_press); }
+/* a turning disc of card */
+.ph-paper .ph-spin {
+  width: 22px; height: 22px; border: 0; box-shadow: 1px 2px 2px color-mix(in srgb, var(--_shadow) 50%, transparent);
+  background: #fbf0d8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-11 -11 22 22' fill='none' stroke='%23946f43' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M0 0c1-2 4-1 4 1.500S0 6-3 4.500-6-3-2.500-6 6-6.500 8-2.500'/%3E%3C/svg%3E");
+}
+/* Ink, not the accent color: small colored words get lost in the grain. The line under a link says what it is. */
+.ph-paper .ph-link { color: var(--_ink); text-decoration-color: var(--_sheet-3); text-decoration-thickness: 2.5px; }
+
+/* ---- Grain on the small pieces ---- */
+.ph-paper :is(.ph-input, .ph-select, .ph-box, .ph-dot, .ph-mark, .ph-track, .ph-thumb, .ph-slot, .ph-fill, .ph-slider-fill, .ph-knob, .ph-segments, .ph-step, .ph-sign, .ph-badge, .ph-avatar, .ph-skeleton > span, .ph-option[data-active], .ph-error, .ph-table thead th) {
+  background-image: var(--_grain); background-size: 320px; background-blend-mode: hard-light; background-origin: border-box;
+}
+
+/* ---- Fields: cut out, without a frame. One line at the foot shows focus or an error ---- */
+.ph-paper :is(.ph-input, .ph-select) {
+  border: 0 solid transparent; border-bottom-width: 3px; border-radius: 9px 11px 8px 10px / 10px 8px 11px 9px;
+  box-shadow: var(--_cut-edge), inset 2px 5px 6px color-mix(in srgb, var(--_shadow) 26%, transparent), 0 1.5px 0 rgb(255 248 226 / .3); transition: box-shadow .14s ease-out;
+}
+.ph-paper :is(.ph-input:focus, .ph-select:focus-visible, .ph-select[aria-expanded='true']) { border-bottom-color: var(--ph-focus); outline: 3px solid transparent; }   /* high contrast mode shows this outline */
+.ph-paper :is(.ph-input, .ph-select):is([aria-invalid='true'], [data-invalid='true']) { border-bottom-color: var(--ph-danger); }
+.ph-paper :is(.ph-input:focus, .ph-select:focus-visible):is([aria-invalid='true'], [data-invalid='true']) { box-shadow: inset 0 -3px 0 var(--ph-focus), var(--_cut-edge), inset 2px 5px 6px color-mix(in srgb, var(--_shadow) 26%, transparent); }
+.ph-paper :is(.ph-input, .ph-select):is(:disabled, :read-only:not(.ph-select)) { border: var(--_dashed); background: none; box-shadow: none; }
+.ph-paper .ph-field[data-disabled] { opacity: 1; }
+/* a strip that was folded under the field comes down with the reason */
+.ph-paper .ph-error {
+  position: relative; margin: 2px 0 4px; padding: 10px 14px 11px; clip-path: var(--cut-strip); background-color: var(--_note); color: var(--_note-ink); font-weight: 600;
+  box-shadow: inset 0 7px 7px -4px color-mix(in srgb, var(--_shadow) 55%, transparent), inset -1px -2px 0 color-mix(in srgb, var(--_shadow) 25%, transparent); transform-origin: top; animation: paper-unfold .42s cubic-bezier(.2, 1.3, .4, 1);
+}
+@keyframes paper-unfold { from { transform: perspective(420px) rotateX(-92deg); } }
+
+/* ---- cut out ---- */
+.ph-paper :is(.ph-box, .ph-dot, .ph-track, .ph-slot, .ph-segments) { border-width: 1.5px; box-shadow: inset 1.5px 3px 4px color-mix(in srgb, var(--_shadow) 34%, transparent), 0 1.5px 0 rgb(255 248 226 / .3); }
+.ph-paper .ph-box { border-radius: 5px 7px 5px 8px / 7px 5px 8px 5px; }
+.ph-paper .ph-dot { border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; }
+.ph-paper .ph-track { width: 56px; height: 30px; border-radius: 14px 16px 15px 16px / 15px 16px 14px 16px; }
+.ph-paper .ph-segments { padding: 2px; border-radius: 9px 11px 8px 10px; }
+
+/* ---- raised ---- */
+.ph-paper :is(input:is(:checked, :indeterminate) + .ph-box, .ph-mark, .ph-thumb, .ph-knob, .ph-sign, li:not([data-state='next']) > .ph-step) {
+  border-color: transparent; box-shadow: inset 1px 1.5px 0 rgb(255 244 214 / .4), 0 1px 0 color-mix(in srgb, var(--_shadow) 60%, transparent), 0 2px 0 color-mix(in srgb, var(--_shadow) 30%, transparent), 2px 4px 4px color-mix(in srgb, var(--_shadow) 36%, transparent);
+}
+.ph-paper :is(.ph-mark, .ph-thumb, .ph-knob, .ph-sign, .ph-step, .ph-avatar) { border-radius: 47% 53% 51% 49% / 53% 48% 52% 47%; }
+.ph-paper .ph-mark { width: 14px; height: 14px; }
+.ph-paper input:checked + .ph-dot > .ph-mark, .ph-paper input:is(:checked, :indeterminate) + .ph-box > .ph-icon { animation: paper-put .22s ease-out; }
+@keyframes paper-put { from { transform: translateY(-5px) scale(1.25); opacity: 0; } }
+.ph-paper .ph-thumb { width: 22px; height: 22px; margin-inline-start: 2px; background-color: var(--_lifted); transition: translate .2s cubic-bezier(.3, 1.3, .5, 1); }
+.ph-paper input:checked + .ph-track > .ph-thumb { background-color: var(--_lifted); }
+.ph-paper .ph-knob { transition: scale .12s; }
+.ph-paper .ph-slider:active > .ph-knob { scale: .92; }
+.ph-paper :is(.ph-fill, .ph-slider-fill) { border-radius: 5px 3px 4px 6px; box-shadow: inset 0 1.5px 0 rgb(255 244 214 / .4), 0 1px 0 color-mix(in srgb, var(--_shadow) 50%, transparent), 1px 2px 2px color-mix(in srgb, var(--_shadow) 35%, transparent); }
+.ph-paper .ph-fill { transition: width .5s cubic-bezier(.3, 1.2, .5, 1); }
+/* One of several: the chosen one is a card lying in the slot, or on the page. */
+.ph-paper :is(.ph-segment:has(:checked), .ph-page[aria-current], .ph-day[aria-pressed='true']) { --_paper: var(--ph-fill); --cut: var(--cut-small); }
+.ph-paper .ph-day[aria-current]:not([aria-pressed='true']) { border: 1.5px solid var(--ph-border-field); }
+.ph-paper :is(.ph-page, .ph-day, button.ph-row, a.ph-row, .ph-menuitem, .ph-sort, .ph-remove, .ph-fold):hover:not(:disabled, [aria-current='page'], [aria-pressed='true']) { background-color: color-mix(in srgb, var(--_ink) 9%, transparent); }
+
+/* ---- flat ---- */
+.ph-paper :is(.ph-choice, .ph-segment):has(input:disabled) { opacity: 1; }
+.ph-paper input:disabled + :is(.ph-box, .ph-dot, .ph-track) { border: var(--_dashed); background: none; box-shadow: none; color: var(--_ink); }
+.ph-paper .ph-segment:has(:disabled) { outline: var(--_dashed); outline-offset: -4px; }
+.ph-paper .ph-slider:has(input:disabled) .ph-slot { border: var(--_dashed); background: none; box-shadow: none; }
+.ph-paper .ph-slider:has(input:disabled) :is(.ph-slider-fill, .ph-knob) { background: var(--_card); border: var(--_dashed); box-shadow: none; }
+.ph-paper li[data-state='next'] > .ph-step { border: var(--_dashed); background: none; }
+.ph-paper .ph-steps li:not(:first-child)::before { top: 18px; inset-inline-end: calc(50% + 22px); width: calc(100% - 44px); height: 0; background: none; border-top: 2px dashed color-mix(in srgb, var(--_ink) 45%, transparent); }
+.ph-paper .ph-divider { border-top: 2px dashed color-mix(in srgb, var(--_ink) 40%, transparent); }
+.ph-paper .ph-list > li + li { border-top: 1px dashed color-mix(in srgb, var(--_ink) 32%, transparent); }
+.ph-paper .ph-table tbody tr { border-bottom: 1px dashed color-mix(in srgb, var(--_ink) 32%, transparent); }
+
+/* ---- Card: a cut sheet with up to two sheets of other colors below it ---- */
+.ph-paper .ph-card { margin: 0; color: var(--_ink); }
+.ph-paper .ph-card-face { --_paper: var(--_card); --cut: var(--cut-card); border: 0; }
+.ph-paper .ph-card-sheet { --_paper: var(--_sheet-1); --cut: var(--cut-under-1); transform: rotate(-1.1deg) translate(-7px, 6px); translate: none; }
+.ph-paper .ph-card-sheet[data-sheet='2'] { --_paper: var(--_sheet-2); --cut: var(--cut-under-2); transform: rotate(.8deg) translate(7px, 5px); }
+.ph-paper .ph-card-content { gap: 18px; padding: 36px 34px 44px; }
+.ph-paper .ph-card-content:has(> .ph-hills) { padding: 128px 28px 36px; }
+.ph-paper .ph-card-title { font-size: 26px; }
+
+/* <Hills /> along the top of a Card. Each layer is <b><i class="sheet" /></b>: one throws the shadow, the other is the cut shape. */
+.ph-paper .ph-cut { position: absolute; inset: 0; background: var(--_grain) 0 0 / 320px var(--c, var(--_card)); background-blend-mode: hard-light; clip-path: var(--cut); box-shadow: inset 1.5px 2px 0 rgb(255 246 220 / .5); }
+.ph-hills { position: absolute; inset: 0; overflow: hidden; clip-path: var(--cut-card); pointer-events: none; }
+.ph-hills > * { position: absolute; inset: 0 0 auto; height: 104px; filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--_shadow) 50%, transparent)) drop-shadow(1px 3px 3px color-mix(in srgb, var(--_shadow) 40%, transparent)); }
+.ph-hills > :nth-child(1) { --c: var(--_sheet-2); --cut: var(--hill-1); }
+.ph-hills > :nth-child(2) { --c: var(--_sheet-3); --cut: var(--hill-2); }
+.ph-hills > :nth-child(3) { --c: var(--_sheet-1); --cut: var(--hill-3); }
+
+/* ---- Larger sheets ---- */
+.ph-paper .ph-popup { --cut: var(--cut-card); padding: 8px; color: var(--_ink); transform-origin: top; animation: paper-unfold .28s cubic-bezier(.2, 1.2, .4, 1); }
+.ph-paper .ph-popup:has(.ph-tip) { --_paper: var(--_note); --cut: var(--cut-strip); padding: 5px 6px; }
+.ph-paper .ph-tip { color: var(--_note-ink); font-weight: 600; }
+.ph-paper .ph-option { border-color: transparent; }
+.ph-paper .ph-option[data-active] { clip-path: var(--cut-small); background-color: color-mix(in srgb, var(--_sheet-2) 34%, var(--_lifted)); box-shadow: inset 4px 0 0 var(--_ink); }
+.ph-paper :is(.ph-dialog, .ph-drawer) { color: var(--_ink); }
+.ph-paper :is(.ph-dialog, .ph-drawer)::backdrop { background: color-mix(in srgb, var(--_shadow) 50%, transparent); }
+.ph-paper .ph-sheet { --_paper: var(--_card); --cut: var(--cut-card); padding: 28px; border: 0; }
+.ph-paper .ph-dialog[open] { transform-origin: top; animation: paper-unfold .36s cubic-bezier(.2, 1.15, .4, 1); }
+/* a second sheet under the dialog, as under a Card */
+.ph-paper .ph-dialog > .ph-sheet::after { content: ''; position: absolute; inset: 0; z-index: -2; background: var(--_grain) 0 0 / 320px var(--_sheet-1); background-blend-mode: hard-light; clip-path: var(--cut-under-1); transform: rotate(-1.1deg) translate(-7px, 6px); }
+.ph-paper .ph-drawer > .ph-sheet { --cut: none; }
+.ph-paper .ph-drawer[open] { animation: paper-slide .34s cubic-bezier(.2, .9, .3, 1); }
+@keyframes paper-slide { from { transform: translateX(100%); } }
+.ph-paper .ph-toast { --_paper: var(--_ink); --cut: var(--cut-card); color: var(--_card); animation: paper-lift .3s cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes paper-lift { from { transform: translateY(60px) rotate(-2deg); } }
+.ph-paper .ph-notice[data-tone='warning'] { --_paper: var(--_note); }
+.ph-paper .ph-notice[data-tone='warning'] > .ph-notice-text { color: var(--_note-ink); }
+.ph-paper .ph-notice[data-tone='success'] { --_paper: color-mix(in srgb, var(--_sheet-1) 24%, var(--_lifted)); }
+
+/* Tabs: the dividers of a card index. The open one is the same piece as the sheet below it. */
+.ph-paper .ph-tablist { position: relative; z-index: 1; gap: 2px; padding-inline-start: 10px; border: 0; }
+.ph-paper .ph-tab { --_paper: color-mix(in srgb, var(--_card) 86%, var(--_shadow)); --cut: var(--cut-tab); margin-bottom: -6px; padding-bottom: 6px; border: 0; color: var(--_ink); filter: drop-shadow(1px -1px 1px color-mix(in srgb, var(--_shadow) 30%, transparent)); }
+.ph-paper .ph-tab::before { transition: transform .16s; }
+/* the others end where the sheet begins */
+.ph-paper .ph-tab:not([aria-selected='true']) { clip-path: inset(-10px -4px 6px); }
+.ph-paper .ph-tab:not([aria-selected='true'])::before { transform: translateY(5px); }
+.ph-paper .ph-tab:not([aria-selected='true'], :disabled):hover::before { transform: translateY(2px); }
+.ph-paper .ph-tab[aria-selected='true'] { --_paper: var(--_lifted); }
+.ph-paper .ph-tab[aria-selected='true']::before { box-shadow: inset 1px 2px 0 rgb(255 246 220 / .5), inset 0 4px 0 var(--_sheet-3); }
+.ph-paper .ph-tab:focus-visible { clip-path: none; }
+.ph-paper .ph-tabpanel { padding: 20px; }
+
+/* Accordion: strips that fold open along a crease. */
+.ph-paper .ph-accordion { display: flex; flex-direction: column; gap: 8px; }
+.ph-paper .ph-accordion-item { border: 0; }
+.ph-paper .ph-folded { padding: 14px 20px 18px; background: linear-gradient(color-mix(in srgb, var(--_shadow) 22%, transparent), transparent 12px); transform-origin: top; animation: paper-unfold .34s cubic-bezier(.2, 1.15, .4, 1); }
+
+/* ---- Small pieces ---- */
+.ph-paper .ph-badge { border-color: transparent; border-radius: 4px 7px 5px 8px / 7px 5px 8px 5px; box-shadow: inset 1px 1.5px 0 rgb(255 246 220 / .4), 0 1px 0 color-mix(in srgb, var(--_shadow) 50%, transparent), 1px 2px 3px color-mix(in srgb, var(--_shadow) 32%, transparent); }
+.ph-paper .ph-badge[data-tone='info'] { background-color: var(--_lifted); }
+.ph-paper .ph-badge[data-tone='success'] { background-color: color-mix(in srgb, var(--_sheet-1) 20%, var(--_lifted)); }
+.ph-paper .ph-badge[data-tone='warning'] { background-color: var(--_note); color: var(--_note-ink); }
+/* a luggage label with a punched hole */
+.ph-paper .ph-tag { --cut: polygon(0 50%, 12px 1px, 45% 0, 100% 1.5px, calc(100% - 1px) 60%, 100% calc(100% - 1px), 50% 100%, 13px calc(100% - 1px)); padding-left: 28px; }
+.ph-paper .ph-tag::after { content: ''; position: absolute; left: 12px; top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--_card); box-shadow: inset 1px 1.5px 2px color-mix(in srgb, var(--_shadow) 60%, transparent); }
+.ph-paper .ph-avatar { margin: 3px; box-shadow: 0 0 0 3px var(--_lifted), 0 4px 0 3px color-mix(in srgb, var(--_shadow) 30%, transparent), 2px 6px 6px 3px color-mix(in srgb, var(--_shadow) 28%, transparent); }
+.ph-paper .ph-skeleton > span { border-radius: 4px 6px 3px 6px; box-shadow: inset 1px 2px 2px color-mix(in srgb, var(--_shadow) 25%, transparent); animation: paper-breathe 1.6s ease-in-out infinite alternate; }
+@keyframes paper-breathe { to { opacity: .45; } }
+.ph-paper .ph-table thead th { background-color: color-mix(in srgb, var(--_sheet-2) 18%, var(--_card)); }
+
+@media (max-width: 500px) {
+  .ph-paper .ph-card-content { padding: 32px 14px; }
+  .ph-paper .ph-card-content:has(> .ph-hills) { padding: 124px 14px 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ph-paper :is([class^='ph-'], [class*=' ph-']):not(.ph-spin) { animation: none; transition: none; }
+}
+@media (forced-colors: active) {
+  .ph-paper :is(.ph-button, .ph-popup, .ph-sheet, .ph-notice, .ph-tabpanel, .ph-tag, .ph-card-face, .ph-tab, .ph-input, .ph-select) { border: 1px solid CanvasText; filter: none; }
+  .ph-paper .ph-input:is(:focus, [aria-invalid='true']) { border-width: 2px; }
+}

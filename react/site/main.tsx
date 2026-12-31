@@ -10,6 +10,7 @@ import { Gallery } from '../demo/gallery';
 import { Scene, sceneNames, type SceneName } from '../src/Scene';
 import { movesAtFirst, showScene } from './scene';
 import { Story, type Part } from './story';
+import shopCode from './templates/shop/Shop.tsx?raw';
 import { importsFor, specs, startValues, type Control, type Spec, type Value } from './specs';
 
 /* ---- The look: chosen once, used on every page ---- */
@@ -236,12 +237,36 @@ function Start() {
   );
 }
 
+const askShop = 'Add the paper shop template to this project and fit it to our products. It is one file: https://raw.githubusercontent.com/lisagh/paperhill-ui/main/react/site/templates/shop/Shop.tsx. It needs paperhill-ui from npm.';
+
+function Templates() {
+  return (
+    <div className="stack">
+      <Card title="Templates" headingLevel={1} layers={2}><p className="lead">Whole pages that work. Take one, put in your own words and prices, and go on from there.</p></Card>
+      <Card title="A small shop">
+        <div className="template">
+          <a className="shot" href="./templates/shop/index.html"><img src="./templates/shop.webp" width="1280" height="800" alt="Open the shop: a headline beside a shop window cut from paper" /></a>
+          <div>
+            <p>Products to filter and sort, a basket, and a checkout that says what is missing.</p>
+            <p>The drawings are in the file, so there is nothing else to save. You connect your own payment.</p>
+            <Button onClick={() => { location.href = './templates/shop/index.html'; }}>Try the shop</Button>
+          </div>
+        </div>
+        <Tabs label="How to use it" tabs={[
+          { value: 'assistant', label: 'AI assistant', content: <div className="ask"><p>Paste this into Claude Code, Codex or another assistant.</p><Code label="Request for an assistant">{askShop}</Code></div> },
+          { value: 'code', label: 'Code', content: <div className="ask long"><p>Install paperhill-ui and save this as Shop.tsx.</p><Code label="Code of the shop">{shopCode}</Code></div> },
+        ]} />
+      </Card>
+    </div>
+  );
+}
+
 /* ---- The frame ---- */
 /** On the first page, a theme is a place to go to. */
 const toPart = (part: Part) => { const place = document.querySelector<HTMLElement>(`[data-part='${part}']`); place?.scrollIntoView(); };
 const go = (path: string) => { location.hash = path; };
 const read = () => location.hash.replace(/^#/, '').split('/').filter(Boolean);
-const pages = [['', 'Home'], ['components', 'Components'], ['colors', 'Colors'], ['scenes', 'Scenes'], ['start', 'Start']] as const;
+const pages = [['', 'Home'], ['components', 'Components'], ['templates', 'Templates'], ['colors', 'Colors'], ['scenes', 'Scenes'], ['start', 'Start']] as const;
 
 function App() {
   const [[page = '', name = 'Button'], setPath] = useState(read);
@@ -270,7 +295,7 @@ function App() {
   // It moves on the first page only: the other pages are for reading.
   useEffect(() => showScene(scene, look.moving && page === ''), [scene, look.moving, page]);
 
-  const body: ReactNode = page === 'components' ? <Components name={name} /> : page === 'colors' ? <Colors look={look} change={change} theme={theme} /> : page === 'scenes' ? <Scenes first={scene ?? 'mountain'} /> : page === 'start' ? <Start /> : <Home look={look} theme={theme} onPart={setPart} />;
+  const body: ReactNode = page === 'components' ? <Components name={name} /> : page === 'colors' ? <Colors look={look} change={change} theme={theme} /> : page === 'scenes' ? <Scenes first={scene ?? 'mountain'} /> : page === 'templates' ? <Templates /> : page === 'start' ? <Start /> : <Home look={look} theme={theme} onPart={setPart} />;
   return (
     <>
     <ThemeProvider theme={shown} className={look.paper ? 'ph-paper' : undefined}>
@@ -288,7 +313,7 @@ function App() {
     </ThemeProvider>
       {/* On the first page every part brings its own theme. Not inside another one, or it would take over its paper colors. */}
       <div className="page">
-        <main id="main" ref={main} tabIndex={-1}>{page in { components: 1, colors: 1, scenes: 1, start: 1 } ? <ThemeProvider theme={theme} className={look.paper ? 'ph-paper' : undefined}>{body}</ThemeProvider> : body}</main>
+        <main id="main" ref={main} tabIndex={-1}>{page in { components: 1, templates: 1, colors: 1, scenes: 1, start: 1 } ? <ThemeProvider theme={theme} className={look.paper ? 'ph-paper' : undefined}>{body}</ThemeProvider> : body}</main>
         <ThemeProvider theme={shown} className={look.paper ? 'ph-paper' : undefined}><footer><Card title="About" layers={0}>
           <p>MIT license. Made by Lisha Chen. <Link href="https://github.com/lisagh/paperhill-ui">Code on GitHub</Link>. Inspired by <Link href="https://github.com/xikhar/papercraft">papercraft</Link> by xikhar, which also draws the paper scenes (MIT). Drawn with <Link href="https://threejs.org">three.js</Link> (MIT). Set in <Link href="https://github.com/jpt/barlow">Barlow</Link> (SIL Open Font License). <Link href="./licenses.txt">All licenses</Link></p>
         </Card></footer></ThemeProvider>

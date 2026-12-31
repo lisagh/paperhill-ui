@@ -174,9 +174,8 @@ function Scenes({ first }: { first: SceneName }) {
   const color = own === 'own' ? picked : undefined;
   return (
     <div className="stack">
-      <Card title="Scenes" headingLevel={1} layers={2}><p className="lead">Six paper worlds that fold open by themselves. Use one alone: it needs no theme, no style sheet and no other component. Pick a color to make one of your own, or play with the wind and the light in 3D.</p></Card>
       <div className="play">
-        <Card title="Try it" className="stage">{live === 'live' ? <Live key={`${name} ${run}`} name={name} moving={moving} /> : <Scene key={`${name} ${run}`} name={name} color={color} files="./scenes" shape="wide" moving={moving} label={about[name]} className="preview" />}</Card>
+        <Card title="Scenes" headingLevel={1} className="stage">{live === 'live' ? <Live key={`${name} ${run}`} name={name} moving={moving} /> : <Scene key={`${name} ${run}`} name={name} color={color} files="./scenes" shape="wide" moving={moving} label={about[name]} className="preview" />}</Card>
         <Card title="Change it" className="knobs">
           <Select label="Scene" options={sceneNames.map((value) => ({ value: value as string, label: about[value] }))} value={name} onChange={(value) => setName(value as SceneName)} />
           {!touch && <SegmentedControl label="Show it as" help={live === 'live' ? 'Pull the sun across the sky. Move the pointer to make wind, and click for a gust.' : 'Live 3D is drawn by your own computer.'} options={[{ value: 'film', label: 'Film' }, { value: 'live', label: 'Live 3D' }]} value={live} onChange={setLive} />}
@@ -185,8 +184,9 @@ function Scenes({ first }: { first: SceneName }) {
           <Switch label="Moving" on={moving} onChange={setMoving} />
           <div><Button variant="secondary" onClick={() => { setMoving(true); setRun((now) => now + 1); }}>Replay</Button></div>
         </Card>
+        <OwnScene />
         <Card title="Use it" className="use">
-          <p>1. Save these seven files in <code>public/scenes</code> of your project. They are kept out of the package, so that nobody loads films they do not use.</p>
+          <p>1. Save these seven files in <code>public/scenes</code> of your project. They are kept out of the package, so that nobody loads films they do not use. A scene works alone: it needs no theme, no style sheet and no other component.</p>
           <ul className="files">{parts.map((part) => <li key={part}><a href={`./scenes/${name}-${part}`} download>{`${name}-${part}`}</a></li>)}</ul>
           <p>2. Put the scene where you want it.</p>
           <Code label={`Code for the scene ${about[name]}`}>{`import { Scene } from 'paperhill-ui/scene';\n\n<Scene name="${name}"${color ? ` color="${color}"` : ''}${moving ? '' : ' moving={false}'} style={{ height: 480 }}>\n  <h1>Your words on top</h1>\n</Scene>`}</Code>
@@ -195,7 +195,6 @@ function Scenes({ first }: { first: SceneName }) {
           {color && <p>A color of your own needs version 0.2.0 or later. The page recolors the scene while it plays, so the seven files are the same for every color.</p>}
           <p>It shows a picture first and rests when it is out of sight. For people who asked for less motion, it stays a picture. Give everyone else a switch too: set <code>moving</code> to false to stop it. To fold it open again, change its <code>key</code>.</p>
         </Card>
-        <OwnScene />
       </div>
     </div>
   );

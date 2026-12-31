@@ -8,6 +8,8 @@ type WorldProps = Play & {
   name: SceneName; title: string;
   /** The film shows the same scene, so it starts with everything standing. */
   standing?: boolean;
+  /** The visitor asked for it, so it stays even where it is slow. */
+  asked?: boolean;
   /** Pointers over this element make the wind. Left out: the whole window. */
   over?: RefObject<HTMLElement | null>;
   /** Goes up by one for a gust from one side to the other. */
@@ -15,8 +17,11 @@ type WorldProps = Play & {
   onState: (state: State) => void;
 };
 
+/** A phone has little memory for pictures: they are printed smaller there. */
+const light = matchMedia('(pointer: coarse)').matches ? '&light&res=0.6' : '';
+
 /** The scene, drawn by the visitor's own computer (live/live.ts). */
-export function World({ name, title, standing, over, gusts, hour, moving, onState }: WorldProps) {
+export function World({ name, title, standing, asked, over, gusts, hour, moving, onState }: WorldProps) {
   const frame = useRef<HTMLIFrameElement>(null), [ready, setReady] = useState(false);
   const send = (order: Order) => frame.current?.contentWindow?.postMessage(order, location.origin);
   useEffect(() => {
@@ -45,7 +50,7 @@ export function World({ name, title, standing, over, gusts, hour, moving, onStat
     place.addEventListener('pointermove', stir, { passive: true }); place.addEventListener('pointerdown', blow);
     return () => { place.removeEventListener('pointermove', stir); place.removeEventListener('pointerdown', blow); };
   }, [ready, moving, over]);
-  return <iframe ref={frame} src={`./live/index.html?scene=${name}${standing ? '&standing' : ''}`} title={title} tabIndex={-1} className={ready ? 'world ready' : 'world'} />;
+  return <iframe ref={frame} src={`./live/index.html?scene=${name}${standing ? '&standing' : ''}${asked ? '&asked' : ''}${light}`} title={title} tabIndex={-1} className={ready ? 'world ready' : 'world'} />;
 }
 
 const hours = ['Morning', 'Day', 'Sunset', 'Night'];

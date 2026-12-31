@@ -152,6 +152,7 @@ function OwnScene() {
 /** A scene that answers, with its picture until it is ready. */
 function Live({ name, moving }: { name: SceneName; moving: boolean }) {
   const [state, setState] = useState<'loading' | 'ready' | 'failed' | 'slow'>('loading'), [hour, setHour] = useState(1), [gusts, setGusts] = useState(0);
+  const [asked, setAsked] = useState(false), [why, setWhy] = useState(reloaded ? 'The scene was too heavy for this device.' : '');
   const box = useRef<HTMLDivElement>(null);
   return (
     <div className="preview live" ref={box}>
@@ -334,9 +335,11 @@ const pages = [['', 'Home'], ['components', 'Components'], ['templates', 'Templa
  * The first scene answers, on phones too. People who asked for less motion or data keep the film, and so do slow machines.
  * A phone that runs out of memory loads the page again: the note it left behind says to try no more.
  */
-const note = 'paperhill-building', keep = (value?: string) => { try { if (value) sessionStorage.setItem(note, value); else sessionStorage.removeItem(note); } catch { /* no storage: nothing to note */ } };
+const note = 'paperhill-building-2', keep = (value?: string) => { try { if (value) sessionStorage.setItem(note, value); else sessionStorage.removeItem(note); } catch { /* no storage: nothing to note */ } };
 const failedBefore = () => { try { return sessionStorage.getItem(note) !== null; } catch { return false; } };
-const canPlay = movesAtFirst && (navigator.hardwareConcurrency || 8) >= 4 && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) >= 4 && !failedBefore();
+const reloaded = failedBefore();
+/** It starts by itself. Otherwise there is a button for it. */
+const canPlay = movesAtFirst && !reloaded && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) >= 4;
 const touch = matchMedia('(pointer: coarse)').matches;
 const still = document.getElementById('still')!;
 
@@ -367,10 +370,11 @@ function App() {
   // It moves on the first page only: the other pages are for reading.
   // Where it can, the first scene answers: the film shows it until it is built, and takes over again further down.
   const [world, setWorld] = useState<'wait' | 'loading' | 'ready' | 'off'>(canPlay ? 'wait' : 'off'), [hour, setHour] = useState(1), [gusts, setGusts] = useState(0);
+  const [asked, setAsked] = useState(false), [why, setWhy] = useState(reloaded ? 'The scene was too heavy for this device.' : '');
   const [rises, setRises] = useState(() => movesAtFirst && page === ''), home = page === '' && walking;
   useEffect(() => { const timer = setTimeout(() => setRises(false), 3200); return () => clearTimeout(timer); }, []);   // only once
   // A gust as soon as it answers, so that one sees that it does.
-  const onWorld = useCallback((state: string) => { setWorld(state === 'ready' ? 'ready' : 'off'); setTimeout(keep, state === 'ready' ? 5000 : 0); if (state === 'ready') setTimeout(() => setGusts((now) => now + 1), 700); }, []);
+  const onWorld = useCallback((state: string) => { setWorld(state === 'ready' ? 'ready' : 'off'); setWhy(state === 'slow' ? 'The scene was slow here, so this is a film.' : state === 'failed' ? 'This browser could not draw the scene.' : ''); setTimeout(keep, state === 'ready' ? 5000 : 0); if (state === 'ready') setTimeout(() => setGusts((now) => now + 1), 700); }, []);
   useEffect(() => { if (world === 'wait' && home && look.moving) { const timer = setTimeout(() => { keep('yes'); setWorld('loading'); }, 300); return () => clearTimeout(timer); } }, [world, home, look.moving]);
   useEffect(() => { if (!home) { setWorld((now) => (now === 'off' ? now : 'wait')); } }, [home]);
   useEffect(() => { const left = () => keep(); addEventListener('pagehide', left); return () => removeEventListener('pagehide', left); }, []);   // leaving is not failing
@@ -379,11 +383,12 @@ function App() {
 
   const body: ReactNode = page === 'components' ? <Components name={name} /> : page === 'colors' ? <Colors look={look} change={change} theme={theme} /> : page === 'scenes' ? <Scenes first={scene ?? 'mountain'} /> : page === 'templates' ? <Templates /> : page === 'start' ? <Start /> : <Home look={look} theme={theme} onPart={setPart} sky={<>
     {playing && <Sky hour={hour} onHour={setHour} onGust={() => setGusts((now) => now + 1)} />}
+    {part === 'blue' && world === 'off' && home && look.moving && <div className="start-play"><Button onClick={() => { keep('yes'); setAsked(true); setWhy(''); setWorld('loading'); }}><Icon name="right" />Play with the scene</Button>{why && <p>{why}</p>}</div>}
     {part === 'blue' && (world === 'loading' || playing) && <p key={world} className={playing ? 'hint goes' : 'hint'}>{!playing ? 'Getting the scene ready to play' : touch ? 'Tap or swipe the trees. Pull the sun.' : 'Move over the trees. Click for a gust. Pull the sun.'}</p>}
   </>} />;
   return (
     <div className={rises ? 'rises' : undefined}>
-    {home && (world === 'loading' || world === 'ready') && createPortal(<div className={playing ? undefined : 'waits'}><World name="mountain" title="Paper mountains" standing hour={hour} moving={look.moving && part === 'blue'} gusts={gusts} onState={onWorld} /></div>, still)}
+    {home && (world === 'loading' || world === 'ready') && createPortal(<div className={playing ? undefined : 'waits'}><World name="mountain" title="Paper mountains" standing asked={asked} hour={hour} moving={look.moving && part === 'blue'} gusts={gusts} onState={onWorld} /></div>, still)}
     <ThemeProvider theme={shown} className={look.paper ? 'ph-paper' : undefined}>
       <a className="skip" href="#main" onClick={(event) => { event.preventDefault(); main.current?.focus(); }}>Skip to the content</a>
       <header className={walking ? 'site-top stays' : 'site-top'}>

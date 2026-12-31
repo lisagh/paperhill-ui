@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 // @ts-expect-error The library does not install react-dom's types, and only the pages need them.
 import { createRoot } from 'react-dom/client';
 import '../styles/styles.css';
@@ -64,6 +64,16 @@ function Playground({ spec }: { spec: Spec }) {
   );
 }
 
+function ColorField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const id = useId();
+  return (
+    <>
+      <div className="own"><label htmlFor={id}>Color</label><input id={id} type="color" value={value} onChange={(event) => onChange(event.target.value)} /></div>
+      <TextField label="Or type it" help="Six digits, such as #2c5f4a." key={value} defaultValue={value} onChange={(next) => { if (/^#[0-9a-f]{6}$/i.test(next) && next !== value) onChange(next); }} />
+    </>
+  );
+}
+
 /* ---- Pages ---- */
 const buttonColors: ButtonColor[] = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'gray'];
 
@@ -91,14 +101,17 @@ const about: Record<SceneName, string> = { village: 'Village', mountain: 'Snow m
 const parts = ['wide-1440.webp', 'wide-2560.webp', 'wide-open.mp4', 'wide-loop.mp4', 'tall-1080.webp', 'tall-open.mp4', 'tall-loop.mp4'];
 
 function Scenes({ first }: { first: SceneName }) {
-  const [name, setName] = useState(first), [moving, setMoving] = useState(movesAtFirst), [run, setRun] = useState(0);
+  const [name, setName] = useState(first), [moving, setMoving] = useState(movesAtFirst), [run, setRun] = useState(0), [own, setOwn] = useState('original'), [picked, setPicked] = useState('#2c5f4a');
+  const color = own === 'own' ? picked : undefined;
   return (
     <div className="stack">
-      <Card title="Scenes" headingLevel={1} layers={2}><p className="lead">Six paper worlds that fold open by themselves. Use one alone: it needs no theme, no style sheet and no other component.</p></Card>
+      <Card title="Scenes" headingLevel={1} layers={2}><p className="lead">Six paper worlds that fold open by themselves. Use one alone: it needs no theme, no style sheet and no other component. Pick a color to make one of your own.</p></Card>
       <div className="play">
-        <Card title="Try it" className="stage"><Scene key={`${name} ${run}`} name={name} files="./scenes" shape="wide" moving={moving} label={about[name]} className="preview" /></Card>
+        <Card title="Try it" className="stage"><Scene key={`${name} ${run}`} name={name} color={color} files="./scenes" shape="wide" moving={moving} label={about[name]} className="preview" /></Card>
         <Card title="Change it" className="knobs">
           <Select label="Scene" options={sceneNames.map((value) => ({ value: value as string, label: about[value] }))} value={name} onChange={(value) => setName(value as SceneName)} />
+          <SegmentedControl label="Colors" options={[{ value: 'original', label: 'Original' }, { value: 'own', label: 'Your own' }]} value={own} onChange={setOwn} />
+          {color && <ColorField value={picked} onChange={setPicked} />}
           <Switch label="Moving" on={moving} onChange={setMoving} />
           <div><Button variant="secondary" onClick={() => { setMoving(true); setRun((now) => now + 1); }}>Replay</Button></div>
         </Card>
@@ -106,9 +119,10 @@ function Scenes({ first }: { first: SceneName }) {
           <p>1. Save these seven files in <code>public/scenes</code> of your project. They are kept out of the package, so that nobody loads films they do not use.</p>
           <ul className="files">{parts.map((part) => <li key={part}><a href={`./scenes/${name}-${part}`} download>{`${name}-${part}`}</a></li>)}</ul>
           <p>2. Put the scene where you want it.</p>
-          <Code label={`Code for the scene ${about[name]}`}>{`import { Scene } from 'paperhill-ui/scene';\n\n<Scene name="${name}"${moving ? '' : ' moving={false}'} style={{ height: 480 }}>\n  <h1>Your words on top</h1>\n</Scene>`}</Code>
+          <Code label={`Code for the scene ${about[name]}`}>{`import { Scene } from 'paperhill-ui/scene';\n\n<Scene name="${name}"${color ? ` color="${color}"` : ''}${moving ? '' : ' moving={false}'} style={{ height: 480 }}>\n  <h1>Your words on top</h1>\n</Scene>`}</Code>
           <p>Behind a whole page:</p>
-          <Code label="Code for a scene behind the page">{`<Scene name="${name}" style={{ position: 'fixed', inset: 0, zIndex: -1 }} />`}</Code>
+          <Code label="Code for a scene behind the page">{`<Scene name="${name}"${color ? ` color="${color}"` : ''} style={{ position: 'fixed', inset: 0, zIndex: -1 }} />`}</Code>
+          {color && <p>A color of your own needs version 0.2.0 or later. The page recolors the scene while it plays, so the seven files are the same for every color.</p>}
           <p>It shows a picture first and rests when it is out of sight. For people who asked for less motion, it stays a picture. Give everyone else a switch too: set <code>moving</code> to false to stop it. To fold it open again, change its <code>key</code>.</p>
         </Card>
       </div>
@@ -165,11 +179,7 @@ function Colors({ look, change, theme }: { look: Look; change: (part: Partial<Lo
       </Card>
       <div className="play">
         <Card title="Your own color">
-          <div className="own">
-            <label htmlFor="own-color">Color</label>
-            <input id="own-color" type="color" value={look.color} onChange={(event) => change({ theme: 'own', color: event.target.value })} />
-          </div>
-          <TextField label="Or type it" help="Six digits, such as #2c5f4a." key={look.color} defaultValue={look.color} onChange={(value) => { if (/^#[0-9a-f]{6}$/i.test(value) && value !== look.color) change({ theme: 'own', color: value }); }} />
+          <ColorField value={look.color} onChange={(color) => change({ theme: 'own', color })} />
           <Switch label="Dark" on={own && look.dark} onChange={(dark) => change({ theme: 'own', dark })} />
           {moved && <Notice title="Changed a little">{`${look.color} is too ${look.dark ? 'dark' : 'light'} to read here, so the theme uses ${theme.accent}.`}</Notice>}
         </Card>

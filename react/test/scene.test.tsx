@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
 import * as library from '../src';
 import { Scene, sceneNames } from '../src/Scene';
+import { hueOf } from '../src/tint';
 
 let less = false;
 const play = vi.fn(() => Promise.resolve()), pause = vi.fn();
@@ -42,6 +43,19 @@ it('stops, goes on, and changes to another scene', () => {
   expect(films()).toEqual(['./s/forest-tall-loop.mp4', './s/forest-tall-open.mp4']);
   unmount();
   expect(films()).toEqual([]);
+});
+
+it('keeps its own colors where the browser cannot recolor it', () => {
+  HTMLCanvasElement.prototype.getContext = () => null;
+  render(<Scene name="coast" color="#7b3fb5" />);
+  expect(document.querySelector('canvas')).toBeNull();
+  expect(document.querySelector('img')!.style.opacity).toBe('1');
+});
+
+it('reads the hue of a color', () => {
+  const degrees = (color: string) => Math.round((((hueOf(color)[0] * 180) / Math.PI) + 360) % 360);
+  expect([degrees('#ff0000'), degrees('#00ff00'), degrees('#0000ff')]).toEqual([29, 142, 264]);
+  expect(hueOf('#808080')[1]).toBeLessThan(0.001);
 });
 
 it('is an entry of its own', () => expect(Object.keys(library)).not.toContain('Scene'));

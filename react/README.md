@@ -31,7 +31,7 @@ import { Scene } from 'paperhill-ui/scene';
 <Scene name="camp" style={{ height: 480 }}><h1>Your words on top</h1></Scene>
 ```
 
-It needs no theme and no style sheet. The films are not in the package: save those of the scene you want from [the Scenes page](https://lisagh.github.io/paperhill-ui/#/scenes) in `public/scenes`.
+It needs no theme and no style sheet. From version 0.2.0, add `color="#7b3fb5"` for a scene in your own color. The films are not in the package: save those of the scene you want from [the Scenes page](https://lisagh.github.io/paperhill-ui/#/scenes) in `public/scenes`.
 
 ## More
 

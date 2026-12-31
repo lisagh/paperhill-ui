@@ -65,6 +65,7 @@ mkdir -p public/scenes && cd public/scenes
 for part in wide-1440.webp wide-2560.webp wide-open.mp4 wide-loop.mp4 tall-1080.webp tall-open.mp4 tall-loop.mp4; do curl -fO "https://lisagh.github.io/paperhill-ui/scenes/camp-$part"; done
 ```
 
+- In the user's color: `color="#2c5f4a"` (version 0.2.0 or later). It moves the main color and keeps light, shadows and accents. The files stay the same and must come from the same site. A browser page can show about 16 of these at once.
 - Give it a height. If the box is not shaped like the screen, set `shape="wide"` or `shape="tall"`.
 - Text on top needs a solid card or a checked contrast. Add a switch that sets `moving={false}`: the film never ends by itself.
 

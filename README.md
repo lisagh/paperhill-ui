@@ -9,7 +9,7 @@ Accessible React components made of cut paper. **[See them and try them](https:/
 - **Paper is optional.** Cut edges, layers and grain come from one style sheet. Leave it out and the same components are plain.
 - **Accessibility is part of each component**: labels, errors, keyboard, focus and touch size.
 
-**Status:** an early version, 0.1.0. Names may still change before 1.0.
+**Status:** an early version (0.x). Names may still change before 1.0.
 
 ## Use it
 
@@ -52,6 +52,7 @@ Six paper worlds that fold open by themselves: `village`, `mountain`, `forest`, 
 import { Scene } from 'paperhill-ui/scene';
 
 <Scene name="camp" style={{ height: 480 }}><h1>Your words on top</h1></Scene>
+<Scene name="coast" color="#7b3fb5" style={{ height: 480 }} />   // in your color
 <Scene name="forest" style={{ position: 'fixed', inset: 0, zIndex: -1 }} />   // behind a page
 ```
 
@@ -62,6 +63,7 @@ A scene is a picture and two short films, so it costs the browser very little. I
 | Prop | Use |
 |---|---|
 | `name` | The scene |
+| `color` | From version 0.2.0. Another main color, such as `#2c5f4a`. Light, shadows and accents stay. Needs WebGL, and files from your own site; otherwise the scene keeps its own colors |
 | `files` | The folder on your site, `/scenes` if left out |
 | `moving` | `false` stops it. Left out, it moves unless the visitor asked for less motion or less data |
 | `shape` | `wide` or `tall`. Left out, it goes by the screen; say it when the box has another shape |

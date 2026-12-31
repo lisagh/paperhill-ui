@@ -1,11 +1,19 @@
 import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { createFilms, tallScreen, wantsMotion, type Films } from './film';
+import { createTint, type Main, type Tint } from './tint';
 
 export const sceneNames = ['village', 'mountain', 'forest', 'coast', 'lavender', 'camp'] as const;
 export type SceneName = (typeof sceneNames)[number];
 
-export type SceneProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
+const mains: Record<SceneName, Main> = {
+  village: { hue: 76, reach: 20, chroma: 0.1 }, mountain: { hue: 235, reach: 50, chroma: 0.035 }, forest: { hue: 125, reach: 68, chroma: 0.08 },
+  coast: { hue: 220, reach: 60, chroma: 0.017 }, lavender: { hue: 315, reach: 45, chroma: 0.045 }, camp: { hue: 225, reach: 60, chroma: 0.045 },
+};
+
+export type SceneProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'color'> & {
   name: SceneName;
+  /** Another main color, such as #2c5f4a. Light, shadows and accents stay. It needs WebGL and files from your own site; without them the scene keeps its own colors. */
+  color?: string;
   /** The folder on your site that has the scene's files. */
   files?: string;
   /** False stops it. Left out, it moves unless the visitor asked for less motion or less data. */
@@ -22,9 +30,10 @@ export type SceneProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
  * A paper world that folds open by itself: a picture at once, then a short film. It needs no theme, no style sheet and
  * no other component. Give it a height, or `position: fixed; inset: 0` to put it behind a page.
  */
-export function Scene({ name, files = '/scenes', moving, shape = 'auto', label = '', children, style, ...rest }: SceneProps) {
+export function Scene({ name, color, files = '/scenes', moving, shape = 'auto', label = '', children, style, ...rest }: SceneProps) {
   const stage = useRef<HTMLDivElement>(null), films = useRef<Films | null>(null);
-  const [tall, setTall] = useState(shape === 'tall'), [calm, setCalm] = useState(true), [seen, setSeen] = useState(true);
+  const [tall, setTall] = useState(shape === 'tall'), [calm, setCalm] = useState(true), [seen, setSeen] = useState(true), [plain, setPlain] = useState(false);
+  const tint = useRef<Tint | null>(null), tinted = /^#[0-9a-f]{6}$/i.test(color ?? '') && !plain;
   const folder = files.replace(/\/$/, ''), file = (rest: string) => `${folder}/${name}-${rest}`;
   const play = (moving ?? !calm) && seen;
 
@@ -51,7 +60,16 @@ export function Scene({ name, files = '/scenes', moving, shape = 'auto', label =
     else films.current?.pause();
   }, [play, name, folder, tall]);
 
-  const cover = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'inherit' } as const;
+  useEffect(() => {
+    if (!tinted) return;
+    tint.current = createTint(stage.current!, mains[name], () => setPlain(true));
+    if (!tint.current) setPlain(true);
+    return () => { tint.current?.stop(); tint.current = null; };
+  }, [tinted, name, folder]);
+  useEffect(() => { if (tinted) tint.current?.color(color!); }, [tinted, color, name, folder]);
+
+  // With another color, the canvas shows the scene. Its own colors would flash first, so the picture is there for screen readers only.
+  const cover = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'inherit', opacity: tinted ? 0 : 1 } as const;
   return (
     <div {...rest} style={{ position: 'relative', overflow: 'hidden', objectPosition: '50% 45%', ...style }}>
       <div ref={stage} style={{ position: 'absolute', inset: 0, objectPosition: 'inherit' }}>

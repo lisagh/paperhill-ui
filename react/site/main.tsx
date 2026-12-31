@@ -4,10 +4,11 @@ import { createRoot } from 'react-dom/client';
 import '../styles/styles.css';
 import '../paper/paper.css';
 import './site.css';
-import { Badge, Button, Card, Icon, Link, Notice, NumberField, Popover, RadioGroup, SegmentedControl, Select, Switch, Tabs, TextField, ThemeProvider, contrast, createTheme, palettes, type ButtonColor, type Theme } from '../src';
+import { Badge, Button, Card, Icon, Link, Notice, NumberField, Popover, RadioGroup, SegmentedControl, Select, Slider, Spinner, Switch, Tabs, TextField, ThemeProvider, contrast, createTheme, palettes, type ButtonColor, type Theme } from '../src';
 import { Hills } from '../paper';
 import { Gallery } from '../demo/gallery';
 import { Scene, sceneNames, type SceneName } from '../src/Scene';
+import type { Settings } from './live/live';
 import { movesAtFirst, showScene } from './scene';
 import { Story, type Part } from './story';
 import shopCode from './templates/shop/Shop.tsx?raw';
@@ -28,10 +29,10 @@ const Logo = () => (
   <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><clipPath id="logo"><path d="M2 3 30 1.500 31 30 1 31z" /></clipPath><g clipPath="url(#logo)"><path fill="#2f7f78" d="M0 0h32v32H0z" /><path fill="#c9512f" d="M0 18c7-8 12-5 17-2s10 2 15-2v18H0z" /><path fill="#f3bd57" d="M0 25c8-5 14-1 20-1s9-2 12-3v11H0z" /></g></svg>
 );
 
-function Code({ children, label }: { children: string; label: string }) {
+function Code({ children, label, onCopy }: { children: string; label: string; onCopy?: () => void }) {
   const [copied, setCopied] = useState('');
   useEffect(() => { if (copied) { const timer = setTimeout(() => setCopied(''), 2500); return () => clearTimeout(timer); } }, [copied]);
-  const copy = () => navigator.clipboard.writeText(children).then(() => setCopied('Copied.'), () => setCopied('Your browser did not allow it. Select the code instead.'));
+  const copy = () => navigator.clipboard.writeText(children).then(() => { setCopied('Copied.'); onCopy?.(); }, () => setCopied('Your browser did not allow it. Select the code instead.'));
   return (
     <div className="code">
       <pre tabIndex={0} role="region" aria-label={label}><code>{children}</code></pre>
@@ -104,7 +105,7 @@ function Home({ look, theme, onPart }: { look: Look; theme: Theme; onPart: (part
     </Card>
   );
   return (
-    <Story scenic={scenic} theme={theme} paper={look.paper} onPart={onPart} onStart={() => go('/start')} first={first}>
+    <Story scenic={scenic} theme={theme} paper={look.paper} moving={look.moving} onPart={onPart} onStart={() => go('/start')} first={first}>
       <Everything />
       <Card title="Eight button colors">
         <p>Strong or soft, the same in every theme.</p>
@@ -119,18 +120,66 @@ function Home({ look, theme, onPart }: { look: Look; theme: Theme; onPart: (part
 const about: Record<SceneName, string> = { village: 'Village', mountain: 'Snow mountains', forest: 'Forest stream', coast: 'Lighthouse coast', lavender: 'Lavender fields', camp: 'Moonlit camp' };
 const parts = ['wide-1440.webp', 'wide-2560.webp', 'wide-open.mp4', 'wide-loop.mp4', 'tall-1080.webp', 'tall-open.mp4', 'tall-loop.mp4'];
 
+/** One number on a small server of our own (counter/). Without an answer, nothing is shown. */
+const counter = import.meta.env.VITE_COUNTER;
+function useCopies() {
+  const [count, setCount] = useState(0);
+  const ask = (method: 'GET' | 'POST') => { if (counter) fetch(counter, { method }).then((answer) => (answer.ok ? answer.json() : Promise.reject())).then((body) => setCount(Number(body.count) || 0)).catch(() => {}); };
+  useEffect(() => ask('GET'), []);
+  return [count, () => ask('POST')] as const;
+}
+
+function OwnScene() {
+  const [wish, setWish] = useState('a harbor at dusk, with fishing boats and strings of lights'), [count, add] = useCopies();
+  return (
+    <Card title="Make your own scene" className="use">
+      <p>Say what you want to see and give the text to Claude Code, Codex or another assistant that can run commands. It builds the paper world on your computer and makes a film and a GIF of it.</p>
+      <TextField label="Your scene" value={wish} onChange={setWish} />
+      <div className="ask"><Code label="Request for a scene of your own" onCopy={add}>{`Make an animated paper scene for me: ${wish.trim() || 'a surprise'}. Follow this guide: https://raw.githubusercontent.com/lisagh/paperhill-ui/main/docs/your-own-scene.md. Show me a picture first. When I like it, record it as a film and a GIF.`}</Code></div>
+      {count > 0 && <p className="count"><strong>{count.toLocaleString('en')}</strong> {count === 1 ? 'copy' : 'copies'} so far</p>}
+    </Card>
+  );
+}
+
+/** The scene, drawn by the visitor's own computer. See live/live.ts. */
+function Live({ name, settings }: { name: SceneName; settings: Settings }) {
+  const frame = useRef<HTMLIFrameElement>(null), [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  useEffect(() => {
+    const listen = (event: MessageEvent) => { if (event.origin === location.origin && event.source === frame.current?.contentWindow) setState(event.data.state); };
+    addEventListener('message', listen);
+    return () => removeEventListener('message', listen);
+  }, []);
+  useEffect(() => { if (state === 'ready') frame.current!.contentWindow!.postMessage(settings, location.origin); }, [state, settings]);
+  return (
+    <div className="preview live">
+      <img src={`./scenes/${name}-wide-1440.webp`} alt="" />
+      {state !== 'failed' && <iframe ref={frame} src={`./live/index.html?scene=${name}`} title={`Live scene: ${about[name]}`} tabIndex={-1} className={state} />}
+      <div className="status">{state === 'loading' ? <div className="making"><Spinner label="Cutting the paper" /></div> : state === 'failed' && <Notice tone="danger" title="This browser cannot draw the scene">You see its picture. The film works too.</Notice>}</div>
+    </div>
+  );
+}
+const hours = ['Morning', 'Day', 'Sunset', 'Night'], breezes = ['Still', 'Breeze', 'Wind', 'Strong wind', 'Storm'];
+
 function Scenes({ first }: { first: SceneName }) {
   const [name, setName] = useState(first), [moving, setMoving] = useState(movesAtFirst), [run, setRun] = useState(0), [own, setOwn] = useState('original'), [picked, setPicked] = useState('#2c5f4a');
+  const [live, setLive] = useState('film'), [hour, setHour] = useState(1), [wind, setWind] = useState(1), [turn, setTurn] = useState(0);
+  const settings = useMemo(() => ({ hour, wind, turn, moving }), [hour, wind, turn, moving]);
   const color = own === 'own' ? picked : undefined;
   return (
     <div className="stack">
-      <Card title="Scenes" headingLevel={1} layers={2}><p className="lead">Six paper worlds that fold open by themselves. Use one alone: it needs no theme, no style sheet and no other component. Pick a color to make one of your own.</p></Card>
+      <Card title="Scenes" headingLevel={1} layers={2}><p className="lead">Six paper worlds that fold open by themselves. Use one alone: it needs no theme, no style sheet and no other component. Pick a color to make one of your own, or play with the wind and the light in 3D.</p></Card>
       <div className="play">
-        <Card title="Try it" className="stage"><Scene key={`${name} ${run}`} name={name} color={color} files="./scenes" shape="wide" moving={moving} label={about[name]} className="preview" /></Card>
+        <Card title="Try it" className="stage">{live === 'live' ? <Live key={`${name} ${run}`} name={name} settings={settings} /> : <Scene key={`${name} ${run}`} name={name} color={color} files="./scenes" shape="wide" moving={moving} label={about[name]} className="preview" />}</Card>
         <Card title="Change it" className="knobs">
           <Select label="Scene" options={sceneNames.map((value) => ({ value: value as string, label: about[value] }))} value={name} onChange={(value) => setName(value as SceneName)} />
-          <SegmentedControl label="Colors" options={[{ value: 'original', label: 'Original' }, { value: 'own', label: 'Your own' }]} value={own} onChange={setOwn} />
-          {color && <ColorField value={picked} onChange={setPicked} />}
+          <SegmentedControl label="Show it as" help={live === 'live' ? 'Move the pointer over the trees to make wind. Drag to look around.' : 'Live 3D is drawn by your own computer.'} options={[{ value: 'film', label: 'Film' }, { value: 'live', label: 'Live 3D' }]} value={live} onChange={setLive} />
+          {live === 'live' && <>
+            <Slider label="Time of day" min={0} max={3} step={0.05} value={hour} onChange={setHour} format={(value) => hours[Math.round(value)]!} />
+            <Slider label="Wind" min={0} max={4} step={0.5} value={wind} onChange={setWind} format={(value) => breezes[Math.round(value)]!} />
+            <Slider label="Look from" min={-12} max={12} step={1} value={turn} onChange={setTurn} format={(value) => (value === 0 ? 'The front' : value < 0 ? 'The left' : 'The right')} />
+          </>}
+          {live === 'film' && <SegmentedControl label="Colors" options={[{ value: 'original', label: 'Original' }, { value: 'own', label: 'Your own' }]} value={own} onChange={setOwn} />}
+          {live === 'film' && color && <ColorField value={picked} onChange={setPicked} />}
           <Switch label="Moving" on={moving} onChange={setMoving} />
           <div><Button variant="secondary" onClick={() => { setMoving(true); setRun((now) => now + 1); }}>Replay</Button></div>
         </Card>
@@ -144,6 +193,7 @@ function Scenes({ first }: { first: SceneName }) {
           {color && <p>A color of your own needs version 0.2.0 or later. The page recolors the scene while it plays, so the seven files are the same for every color.</p>}
           <p>It shows a picture first and rests when it is out of sight. For people who asked for less motion, it stays a picture. Give everyone else a switch too: set <code>moving</code> to false to stop it. To fold it open again, change its <code>key</code>.</p>
         </Card>
+        <OwnScene />
       </div>
     </div>
   );
@@ -308,8 +358,9 @@ function App() {
         <Popover label="Theme" title="Theme">
           <RadioGroup label="Colors" options={[...(Object.keys(looks) as Ready[]).map((key) => ({ value: key as string, label: looks[key].name })), { value: 'own', label: 'Your own' }]} value={now} onChange={(value) => { change({ theme: value as Look['theme'] }); if (walking && value !== 'own') { setPart(value as Part); toPart(value as Part); } }} />
           <Switch label="Paper style" on={look.paper} onChange={(paper) => change({ paper })} />
-          {scene && <Switch label="Moving background" on={look.moving} onChange={(moving) => change({ moving })} />}
         </Popover>
+        {/* The scene moves on the first page only, so its button is there too, always in sight (WCAG 2.2.2). */}
+        {scene && page === '' && <Button variant="secondary" className="motion" onClick={() => change({ moving: !look.moving })}><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d={look.moving ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 2l10 6-10 6z'} /></svg><span>{look.moving ? 'Pause animation' : 'Play animation'}</span></Button>}
       </header>
     </ThemeProvider>
       {/* On the first page every part brings its own theme. Not inside another one, or it would take over its paper colors. */}

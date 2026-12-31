@@ -16,6 +16,7 @@
     "build:react": "node react/build.mjs",
     "site": "vite react/site",
     "build:site": "vite build react/site",
+    "check:site": "node tools/check-site.mjs",
     "test": "npm run check:tokens && npm run typecheck && vitest run"
   },
   "peerDependencies": {
@@ -28,6 +29,7 @@
     "@types/react": "^19.3.4",
     "axe-core": "^4.14.1",
     "jsdom": "^29.1.1",
+    "playwright-core": "1.57.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-native": "^0.88.2",

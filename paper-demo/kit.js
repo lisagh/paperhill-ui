@@ -19,6 +19,7 @@ const D = P2.draw2;
 export function createScene({ C, heroAt, subject, pathX, dry = () => true, figure, ...stage }) {
   const H = createHarness({ ground: C.ground, view: { pitch: 47, dist: 60, target: [11, 1.5, -6], subjectY: 0.42 }, bounds: { x0: -64, x1: 72, z0: -62, z1: 38 },
     play: false, autoOpen: false, roam: false, subject, ...stage });
+  window.__paperWorld = H;   // for the live scene on the website
   let stream = P2.rng(101);
   const rnd = () => stream(), between = (a, b) => a + rnd() * (b - a);
   const popup = (pts, paint, o = {}) => H.popup(pts, paint, o);

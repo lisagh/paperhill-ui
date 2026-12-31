@@ -58,7 +58,9 @@ import { Scene } from 'paperhill-ui/scene';
 
 ![Forest stream, lighthouse coast, lavender fields and a moonlit camp, all made of paper](docs/scenes.webp)
 
-A scene is a picture and two short films, so it costs the browser very little. Its seven files are not in the package. Save those of the scene you want from [the Scenes page](https://lisagh.github.io/paperhill-ui/#/scenes) in `public/scenes` in your project, or name another folder with `files`. A phone loads 2 to 3 MB and a computer 4 to 8 MB.
+A scene is a picture and two short films, so it costs the browser very little. Its seven files are not in the package. Save those of the scene you want from [the Scenes page](https://lisagh.github.io/paperhill-ui/#/scenes) in `public/scenes` in your project, or name another folder with `files`. A phone loads 2 to 3 MB and a computer 4 to 8 MB. From version 0.4.0, `npx paperhill-ui add-scene mountain` saves them for you.
+
+For a world of your own, give [this guide](docs/your-own-scene.md) to an AI assistant: it makes a film, a GIF or the files for `<Scene>`.
 
 | Prop | Use |
 |---|---|
@@ -89,13 +91,11 @@ Other assistants can read the same file. It is also inside the package.
 | Group | Components |
 |---|---|
 | Actions | Button, IconButton, Link, Menu |
-| Forms | TextField, TextArea, SearchField, NumberField, Checkbox, RadioGroup, SegmentedControl, Switch, Slider, Select, Combobox, Calendar, DatePicker |
-| Navigation | Tabs, Accordion, Breadcrumbs, Pagination, Steps |
+| Forms | TextField, TextArea, SearchField, NumberField, Checkbox, RadioGroup, SegmentedControl, Switch, Slider, Select, Combobox, Calendar, DatePicker, FileUpload, Rating |
+| Navigation | NavBar, Tabs, Accordion, Breadcrumbs, Pagination, Steps |
 | Over the page | Dialog, Drawer, Popover, Tooltip, Toast |
 | Feedback | Notice, ProgressBar, Spinner, Skeleton, EmptyState |
-| Content | Card, Badge, Tag, TagGroup, Avatar, List, Table, Divider, Icon |
-
-There is no file upload yet.
+| Content | Hero, Carousel, Timeline, Card, Badge, Tag, TagGroup, Avatar, List, Table, Divider, Icon |
 
 Every control follows the same rules: a visible `label`, `help` or `error` text tied to it, and a `ref` for moving the focus to it. You can keep its value (`value` and `onChange`) or let the control keep it (`defaultValue`). [ACCESSIBILITY.md](ACCESSIBILITY.md) lists the keys of each component, where each rule comes from, and what has not been tried.
 
@@ -125,6 +125,7 @@ npm run build:react  # the package, in react/dist
 |---|---|
 | `react/` | The package: components, styles, paper, skill, tests and website |
 | `src/` | An experiment: the same components for [React Native](docs/react-native.md) |
+| `counter/` | The small server that counts how often the scene prompt was copied |
 | `tokens/`, `platforms/` | Its design values, and the files made from them |
 | `paper-demo/` | The six paper scenes (`kit.js` has what five of them share), and an unchanged copy of papercraft that draws them |
 

@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -18,3 +19,6 @@ jobs:
       - run: npm test
       - run: npm run build:react
       - run: npm run build:site
+      # Every page of the website with axe, wide and narrow, in three browsers
+      - run: npx playwright-core install --with-deps chromium firefox webkit
+      - run: npm run check:site

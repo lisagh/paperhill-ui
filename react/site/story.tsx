@@ -67,13 +67,13 @@ const parts: { key: Part; title: string; text: string; show: (start: () => void)
   { key: 'night', title: 'A night at the camp', text: 'The same components in a dark theme.', show: (start) => <Camp start={start} /> },
 ];
 
-type StoryProps = {
+type StoryProps = { moving: boolean;
   /** The scenes are on. Without them, everything is in the one theme that was chosen. */
   scenic: boolean; theme: Theme; paper: boolean;
   onPart: (part: Part) => void; onStart: () => void; first: ReactNode; children: ReactNode;
 };
 
-export function Story({ scenic, theme, paper, onPart, onStart, first, children }: StoryProps) {
+export function Story({ scenic, theme, paper, moving, onPart, onStart, first, children }: StoryProps) {
   const box = useRef<HTMLDivElement>(null);
   // The part that crosses the middle of the screen is the one that counts. A short wait leaves out those that only fly past.
   useEffect(() => {
@@ -86,6 +86,25 @@ export function Story({ scenic, theme, paper, onPart, onStart, first, children }
     box.current!.querySelectorAll('[data-part]').forEach((part) => watch.observe(part));
     return () => { clearTimeout(timer); watch.disconnect(); };
   }, [scenic, onPart]);
+  // The sheets under a card slide a little with the pointer, on a spring, as if one looked at the pile from the side. The text stays still.
+  useEffect(() => {
+    if (!paper || !moving || !matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+    const place = box.current!, to = [0, 0], at = [0, 0], speed = [0, 0];
+    let frame = 0, last = 0;
+    const step = (now: number) => {
+      const dt = Math.min(0.032, (now - last) / 1000); last = now;
+      for (const i of [0, 1]) { speed[i]! += (90 * (to[i]! - at[i]!) - 9 * speed[i]!) * dt; at[i]! += speed[i]! * dt; }
+      place.style.setProperty('--pile-x', `${(at[0]! * 9).toFixed(2)}px`); place.style.setProperty('--pile-y', `${(at[1]! * 7).toFixed(2)}px`);
+      frame = [0, 1].some((i) => Math.abs(to[i]! - at[i]!) > 0.002 || Math.abs(speed[i]!) > 0.01) ? requestAnimationFrame(step) : 0;
+    };
+    const look = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      to[0] = 1 - event.clientX / innerWidth * 2; to[1] = 1 - event.clientY / innerHeight * 2;
+      if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); }
+    };
+    addEventListener('pointermove', look, { passive: true });
+    return () => { removeEventListener('pointermove', look); cancelAnimationFrame(frame); place.style.removeProperty('--pile-x'); place.style.removeProperty('--pile-y'); };
+  }, [paper, moving]);
   const dress = (part: Part, content: ReactNode) => <ThemeProvider theme={scenic ? palettes[part] : theme} className={paper ? 'ph-paper' : undefined}>{content}</ThemeProvider>;
   return (
     <div ref={box} className={scenic ? 'story' : 'story flat'}>

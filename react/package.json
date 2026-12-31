@@ -1,6 +1,6 @@
 {
   "name": "paperhill-ui",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Accessible React components made of cut paper, with six animated paper scenes.",
   "keywords": ["react", "components", "ui", "design-system", "accessibility", "wcag", "paper", "theme"],
   "homepage": "https://lisagh.github.io/paperhill-ui/",
@@ -10,7 +10,8 @@
   "author": "Lisha Chen",
   "type": "module",
   "sideEffects": ["*.css"],
-  "files": ["dist", "skills/paperhill-ui"],
+  "bin": { "paperhill-ui": "bin/paperhill-ui.mjs" },
+  "files": ["dist", "bin", "skills/paperhill-ui"],
   "exports": {
     ".": { "types": "./dist/types/react/src/index.d.ts", "default": "./dist/index.js" },
     "./theme": { "types": "./dist/types/react/src/themes.d.ts", "default": "./dist/theme.js" },

@@ -1,24 +1,27 @@
 // Turns a paper scene into the still pictures and short films that the website shows.
 //   npm run site            (in another terminal)
 //   node tools/record-scene.mjs world village
-// Needs playwright-core with its Chromium, ffmpeg and cwebp. PLAYWRIGHT_FROM: a folder that has playwright-core.
+//   node tools/record-scene.mjs my-harbor camp --out ../my-app/public/my-scene --still   (only the pictures: fast, to look at)
+// Needs Chromium (npx playwright-core install chromium), ffmpeg and cwebp. PLAYWRIGHT_FROM: a folder with another playwright-core.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
-const [scene, name] = process.argv.slice(2);
+const { values: { out: folder, still: stillOnly }, positionals: [scene, name] } = parseArgs({ allowPositionals: true, options: { out: { type: 'string' }, still: { type: 'boolean' } } });
 if (!scene || !name) throw new Error('Say which scene (a file in paper-demo) and what to call it: record-scene.mjs world village');
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ?? import.meta.url)('playwright-core');
-const root = fileURLToPath(new URL('..', import.meta.url)), out = join(root, 'react/site/public/scenes');
+const root = fileURLToPath(new URL('..', import.meta.url)), out = folder ? resolve(folder) : join(root, 'react/site/public/scenes');
+mkdirSync(out, { recursive: true });
 const fps = 30, opening = 8, loop = 12, blend = 1;   // seconds; the loop's end fades into its start
 const shapes = [
   { as: 'wide', size: [1920, 1200], stills: { 2560: 78, 1440: 76 }, film: '1600:1000' },
   { as: 'tall', size: [1080, 1920], stills: { 1080: 74 }, film: '720:1280' },
 ];
-const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: [...(process.platform === 'darwin' ? ['--use-angle=metal'] : ['--enable-unsafe-swiftshader']), '--enable-gpu', '--ignore-gpu-blocklist'] });
 for (const { as, size: [w, h], stills, film } of shapes) {
   const frames = mkdtempSync(join(tmpdir(), 'scene-'));
   const open = async (width, height) => {
@@ -35,6 +38,7 @@ for (const { as, size: [w, h], stills, film } of shapes) {
   const ratio = as === 'wide' ? 2560 / w : 1, still = await open(w * ratio, h * ratio), png = join(frames, 'still.png');
   writeFileSync(png, Buffer.from(await shot(still, opening), 'base64')); await still.close();
   for (const [width, quality] of Object.entries(stills)) execFileSync('cwebp', ['-quiet', '-q', String(quality), '-m', '6', '-resize', width, '0', png, '-o', join(out, `${name}-${as}-${width}.webp`)]);
+  if (stillOnly) { rmSync(frames, { recursive: true }); console.log(as, 'picture done'); continue; }
   const page = await open(w, h); mkdirSync(join(frames, 'f'));
   for (let i = 0; i < (opening + loop) * fps; i++) writeFileSync(join(frames, 'f', `${String(i).padStart(4, '0')}.png`), Buffer.from(await shot(page, 1 / fps), 'base64'));
   await page.close();

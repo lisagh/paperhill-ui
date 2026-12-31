@@ -26,6 +26,7 @@ const HERO_AT = [pathX(3) + 0.2, 3];   // where the hero starts: the subject a f
 // for 16:9; ?size=1080x1920 (a Reel) or ?aspect=1:1 renders the same world in another format (references/formats.md)
 const H = createHarness({ ground: C.ground, view: { pitch: 47, dist: 60, target: [11, 1.5, -6], subjectY: 0.42 }, bounds: { x0: -64, x1: 72, z0: -62, z1: 38 },
   play: false, autoOpen: false, roam: false, subject: [pathX(-6) + 4, -6] });
+window.__paperWorld = H;   // for the live scene on the website
 const { walk, flags } = H;
 let RES = 1;   // print resolution of the fill (popup res): the ring past the overview prints a little coarser
 const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });

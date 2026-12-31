@@ -19,6 +19,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:site
+        env:
+          VITE_COUNTER: https://counter-production-b32b0692.up.railway.app/scene-prompt   # see counter/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: react/site/dist

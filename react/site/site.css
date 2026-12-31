@@ -135,9 +135,10 @@ pre:focus-visible, .theme:focus-visible, .own input:focus-visible { outline: 3px
 .rises .part:first-child .ph-card:focus-within { animation: none; }
 @media (prefers-reduced-motion: reduce) { .part:first-child .ph-card, .rises .part:first-child .ph-card, .part:first-child .sky { animation: none; transition: none; } }
 
-/* The way to the other components on a narrow screen */
-.ways { position: sticky; top: 8px; z-index: 4; align-items: center; gap: 8px; margin: -4px -6px 0; padding: 8px 10px 10px; color: var(--ph-text); }
-.ways > :not(.strip) { position: relative; } .ways .strip { inset: 0; border-radius: 8px; border: 0; box-shadow: 0 1px 0 rgb(60 34 14 / .4), 0 4px 8px rgb(60 34 14 / .28); }
-.ph-paper .ways .strip { inset: 0; } .ways span { flex: 1; text-align: center; font-size: 15px; font-weight: 600; white-space: nowrap; }
-.ways .ph-button { white-space: nowrap; padding-inline: 14px; } .ways ~ .stack { min-width: 0; } @media (max-width: 1000px) { .columns { gap: 28px; } }
+/* The way to the other components on a narrow screen: one quiet strip, all of it a button */
+.ways { position: sticky; top: 8px; z-index: 4; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 0; padding: 0 20px; border: 0; background: none; color: var(--ph-text); font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
+.ways > :not(.strip) { position: relative; } .ways .strip, .ph-paper .ways .strip { inset: 0; border-radius: 6px; box-shadow: 0 1px 0 rgb(60 34 14 / .5), 0 5px 12px rgb(30 34 54 / .42); }
+.ways .here { margin-inline-start: auto; font-weight: 400; } .ways:focus-visible { outline: 3px solid var(--ph-focus); outline-offset: 3px; border-radius: 6px; }
+.beside { justify-content: space-between; gap: 16px; } .beside a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 6px; background: var(--ph-surface); color: var(--ph-text); font-weight: 600; text-decoration: none; } .beside a:focus-visible { outline: 3px solid var(--ph-focus); outline-offset: 3px; }
+@media (max-width: 1000px) { .columns { gap: 28px; } .small.beside { display: flex; } }
 @media (max-width: 380px) { .site-top nav a { padding-inline: 3px; font-size: 14.5px; } }

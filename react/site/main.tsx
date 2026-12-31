@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import '../styles/styles.css';
 import '../paper/paper.css';
 import './site.css';
-import { Badge, Button, Card, Drawer, Icon, IconButton, Link, Notice, NumberField, Popover, RadioGroup, SegmentedControl, Select, Spinner, Switch, Tabs, TextField, ThemeProvider, contrast, createTheme, palettes, type ButtonColor, type Theme } from '../src';
+import { Badge, Button, Card, Drawer, Icon, Link, Notice, NumberField, Popover, RadioGroup, SegmentedControl, Select, Spinner, Switch, Tabs, TextField, ThemeProvider, contrast, createTheme, palettes, type ButtonColor, type Theme } from '../src';
 import { Hills } from '../paper';
 import { Gallery } from '../demo/gallery';
 import { Scene, sceneNames, type SceneName } from '../src/Scene';
@@ -214,18 +214,18 @@ function Components({ name }: { name: string }) {
   return (
     <div className="columns">
       {/* On a narrow screen the list lies behind a button, in a strip that looks like the one above it, not like a form. */}
-      <nav aria-label="Components, short" className="small ways">
-        <i className="ph-cut strip" aria-hidden="true" />
-        <Button variant="secondary" onClick={() => setOpen(true)}><Icon name="menu" />All components</Button>
-        <span aria-hidden="true">{at + 1} / {specs.length}</span>
-        <IconButton label={`Back to ${beside(-1).name}`} icon="left" onClick={() => go(`/components/${beside(-1).name}`)} />
-        <IconButton label={`On to ${beside(1).name}`} icon="right" onClick={() => go(`/components/${beside(1).name}`)} />
-      </nav>
+      <button type="button" className="small ways" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <i className="ph-cut strip" aria-hidden="true" /><Icon name="menu" /><span>All components</span><span className="here">{spec.name}</span>
+      </button>
       <Drawer open={open} title="Components" onClose={close} className="side"><nav aria-label="All components"><ComponentList here={spec} onPick={close} /></nav></Drawer>
       <Card title="Components" className="side large"><nav aria-label="Components"><ComponentList here={spec} /></nav></Card>
       <div className="stack">
         <Card title={spec.name} headingLevel={1} layers={2}><p className="lead">{spec.text}</p></Card>
         <Playground key={spec.name} spec={spec} />
+        <nav aria-label="Beside this one" className="small beside">
+          <a href={`#/components/${beside(-1).name}`} aria-label={`Back to ${beside(-1).name}`}><Icon name="left" />{beside(-1).name}</a>
+          <a href={`#/components/${beside(1).name}`} aria-label={`On to ${beside(1).name}`}>{beside(1).name}<Icon name="right" /></a>
+        </nav>
       </div>
     </div>
   );

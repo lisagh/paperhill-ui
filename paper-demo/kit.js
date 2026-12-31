@@ -108,7 +108,7 @@ export function createScene({ C, heroAt, subject, pathX, dry = () => true, figur
    * Fills the open ground: woods where a slow noise is high, groups where it is middling, nothing where it is low.
    * Every cell has its own seed, so each screen shape shows the same pieces in the same places.
    */
-  const fill = ({ trees, treeAt = 0.5, dress, small, most = {}, groups = [2, 3], front }) => {
+  const fill = ({ trees, treeAt = 0.5, dress, small, most = {}, groups = [2, 3], bare = 0.26, front }) => {
     stream = P2.rng(202);
     const cell = (gx, gz, salt) => (Math.imul(Math.round(gx * 10), 73856093) ^ Math.imul(Math.round(gz * 10), 19349663) ^ Math.imul(salt, 83492791)) >>> 0;
     const ph = [0, 0, 0, 0].map(() => rnd() * 6.28), pick = (list) => list[Math.floor(rnd() * list.length)];
@@ -120,7 +120,7 @@ export function createScene({ C, heroAt, subject, pathX, dry = () => true, figur
     for (let gz = -46; gz <= 27; gz += 3.1) for (let gx = -46; gx <= 46; gx += 3.1) {
       stream = P2.rng(cell(gx, gz, 19));
       const x = gx + (rnd() - 0.5) * 2.6, z = gz + (rnd() - 0.5) * 2.6, l = lush(x, z);
-      if (!H.inFrame(x, z, 0.12, 4) || l < 0.26 || placed.some(([px, pz]) => Math.hypot(x - px, z - pz) < 3.0)) continue;
+      if (!H.inFrame(x, z, 0.12, 4) || l < bare || placed.some(([px, pz]) => Math.hypot(x - px, z - pz) < 3.0)) continue;
       placed.push([x, z]);
       if (trees && l > treeAt && free(x, z, 1.6) && !corridor(x, z) && stood.every(([tx, tz]) => Math.hypot(x - tx, z - tz) > 4.8)) { stood.push([x, z]); popup(...K[pick(trees)](), { x, z, cross: true, sway: 0.6 }); }
       else if (free(x, z, 1.0)) group(x, z, kinds(groups[0] + Math.floor(rnd() * groups[1])), 1.1);
@@ -128,7 +128,7 @@ export function createScene({ C, heroAt, subject, pathX, dry = () => true, figur
     for (let gz = -30; gz <= 12; gz += 2.0) for (let gx = -40; gx <= 40; gx += 2.0) {
       stream = P2.rng(cell(gx, gz, 69));
       const x = gx + (rnd() - 0.5) * 1.6, z = gz + (rnd() - 0.5) * 1.6, l = lush(x, z);
-      if (!H.inFrame(x, z, 0.05, 1) || l < 0.26 || !free(x, z, 0.4) || placed.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.8)) continue;
+      if (!H.inFrame(x, z, 0.05, 1) || l < bare || !free(x, z, 0.4) || placed.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.8)) continue;
       placed.push([x, z]); popup(...K[pick(small)](), { x, z, yaw: (rnd() - 0.5) * 0.7, scale: 0.65 + rnd() * 0.25 });
     }
     // big, blurred pieces along the bottom edge make the world look small

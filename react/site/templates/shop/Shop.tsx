@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Accordion, Button, Card, Dialog, Drawer, EmptyState, IconButton, NavBar, Notice, NumberField, ProgressBar, RadioGroup, SegmentedControl, Select, TextField, ThemeProvider, Timeline, Toast, createTheme } from 'paperhill-ui';
+import { Accordion, Button, Card, Dialog, Drawer, EmptyState, Hero, IconButton, NavBar, Notice, NumberField, ProgressBar, RadioGroup, SegmentedControl, Select, TextField, ThemeProvider, Timeline, Toast, createTheme } from 'paperhill-ui';
+import { Scene, type SceneName } from 'paperhill-ui/scene';
 import 'paperhill-ui/styles.css';
 import 'paperhill-ui/paper.css';
 
@@ -37,43 +38,6 @@ const products: Product[] = [
 /** The grain of the paper, from the library's own style sheet. */
 const Grain = () => <span className="ph-cut shop-grain" />;
 
-/** The shop window. What stands in it moves the way paper would; the movements are at the end of the styles. */
-const at = (x: number, y: number, size: number, what: ReactNode) => <g transform={`translate(${x} ${y}) scale(${size})`}>{what}</g>;
-const scraps = [[92, 0, '#f3bd57'], [214, 5, '#fffaf0'], [352, 9, '#dd6336'], [470, 3, '#83aed6'], [560, 7, '#f3bd57']] as const;
-const wave = (y: number) => `M-40 ${y}${'q10-9 20 0t20 0'.repeat(8)}v60H-40z`;
-
-function Window() {
-  const [still, setStill] = useState(false);
-  return (
-    <div className="shop-window" data-still={still || undefined}>
-      <span className="shop-art" aria-hidden="true">
-        <svg viewBox="0 0 640 560">
-          <clipPath id="shop-pane"><path d="M24 20h586v500H24z" /></clipPath><clipPath id="shop-sea"><path d="M44 430h196v58H44z" /></clipPath>
-          <path fill="#f3bd57" d="m26 34 588-20 14 516-604 18z" /><path fill="#c9512f" d="m16 22 596 8 8 512-590 4z" /><path fill="#1f5a55" d="m24 16 590 6-6 512-588 2z" />
-          <g clipPath="url(#shop-pane)">
-            <path fill="#2f726a" d="M44 262c90-40 170 10 270-20s170-40 270 0v272H40z" />
-            {scraps.map(([x, wait, color]) => <g key={x} transform={`translate(${x} 0)`}><path className="shop-scrap" style={{ animationDelay: `${-wait}s` }} fill={color} d="M-7-6 7-8 8 6-6 8z" /></g>)}
-            <g className="shop-flight"><g className="shop-bird"><path className="shop-far" fill="#cfc6b2" d="M-4 0 4-42l16 40z" /><path fill="#fffaf0" d="m-46-14 44 6L34 4 6 14-14 8z" /><path fill="#e4d9c3" d="m24 4 26-24 4 5-20 22z" /><path fill="#c9512f" d="m50-20 13 5-9 0z" /><path className="shop-near" fill="#fffaf0" d="M-10 2 0-48 18 4z" /></g></g>
-          </g>
-          <g className="shop-swing" style={{ transformOrigin: '150px 20px' }}><path fill="none" stroke="#d9e6df" strokeWidth="2" d="M150 20v150" />{at(56, 74, 1.55, <g className="shop-crane">{art.crane}</g>)}</g>
-          <g className="shop-swing" style={{ transformOrigin: '330px 20px', animationDelay: '-2.1s' }}><path fill="none" stroke="#d9e6df" strokeWidth="2" d="M330 20v28" />{at(264, 34, 1.1, <g className="shop-lantern">{art.lantern}</g>)}</g>
-          <g className="shop-swing" style={{ transformOrigin: '500px 20px', animationDelay: '-3.4s' }}><path fill="none" stroke="#d9e6df" strokeWidth="2" d="M500 20v90" />{at(404, 92, 1.6, <g className="shop-lantern">{art.lantern}</g>)}</g>
-          {at(56, 212, 1.05, art.card)}{at(196, 158, 1.7, <g className="shop-popup">{art.house}</g>)}
-          <path fill="#b9804b" d="m36 314 562-6 2 20-564 6z" /><path fill="#8a5a33" d="m36 334 564-6v8l-564 6z" />
-          <g clipPath="url(#shop-sea)"><path className="shop-wave shop-back" fill="#83aed6" d={wave(456)} /></g>
-          <g className="shop-boat">{at(58, 346, 1.4, art.boat)}</g>
-          <g clipPath="url(#shop-sea)"><path className="shop-wave" fill="#4f86bd" d={wave(468)} /></g>
-          <path fill="#e6dfd0" d="M268 372h26v116h-26zM330 380h24v108h-24z" /><path fill="#f3bd57" d="M296 350h30v138h-30z" /><path fill="#dd6336" d="M356 362h28v126h-28z" /><path fill="#fffaf0" d="M252 430h148l-12 60H264z" />
-          {at(430, 376, 1.15, <g className="shop-mat">{art.mat}</g>)}
-          <path fill="#b9804b" d="m36 488 562-6 2 20-564 6z" /><path fill="#8a5a33" d="m36 508 564-6v8l-564 6z" />
-        </svg>
-        <Grain />
-      </span>
-      <button type="button" className="shop-still" onClick={() => setStill(!still)}>{still ? 'Play' : 'Pause'}</button>
-    </div>
-  );
-}
-
 const questions = [
   { title: 'When will it arrive?', content: 'We pack on weekdays. Post takes two to four days.' },
   { title: 'Can I send something back?', content: 'Yes, within 30 days, if the paper is not cut or folded.' },
@@ -83,6 +47,8 @@ const questions = [
 /* ---- The page ---- */
 export type Order = { name: string; email: string; address: string; delivery: string; basket: Record<string, number>; total: number };
 export type ShopProps = {
+  /** The folder with the moving picture at the top: shop-wide-1440.webp and its six companions. */
+  scenes?: string;
   /** Send the order to your server here, and take the payment there. */
   onOrder?: (order: Order) => void | Promise<void>;
 };
@@ -90,10 +56,11 @@ export type ShopProps = {
 const money = (amount: number) => new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(amount);
 const Picture = ({ of }: { of: Product }) => <span className="shop-art" style={{ background: of.back }} aria-hidden="true"><svg viewBox="-8 -8 136 116">{of.art}</svg><Grain /></span>;
 
-export function Shop({ onOrder }: ShopProps) {
+export function Shop({ scenes = '/scenes', onOrder }: ShopProps) {
   const [kind, setKind] = useState('all'), [sort, setSort] = useState('ours');
   const [basket, setBasket] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<'basket' | 'checkout' | 'done'>(), [detail, setDetail] = useState<Product>(), [message, setMessage] = useState<string>();
+  const [still, setStill] = useState(false);
 
   const shown = products.filter((one) => kind === 'all' || one.kind === kind).sort((a, b) => (sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : 0));
   const lines = products.filter((one) => basket[one.id]), count = lines.reduce((sum, one) => sum + basket[one.id]!, 0);
@@ -111,13 +78,10 @@ export function Shop({ onOrder }: ShopProps) {
           <Button variant="secondary" onClick={() => show('basket')}>{`Basket (${count})`}</Button>
         </NavBar>
         <main id="top">
-          <div className="shop-part shop-top">
-            <div>
-              <h1>Good paper, and tools to fold it</h1>
-              <p>Sheets, kits and a few tools, from our small shop in {shop.town}.</p>
-              <Button onClick={() => document.getElementById('shop')?.scrollIntoView()}>See what we have</Button>
-            </div>
-            <Window />
+          <div className="shop-top">
+            <Hero title="Good paper, and tools to fold it" text={`Sheets, kits and a few tools, from our small shop in ${shop.town}.`} background={<Scene name={'shop' as SceneName} files={scenes} moving={still ? false : undefined} />}
+              actions={<Button onClick={() => document.getElementById('shop')?.scrollIntoView()}>See what we have</Button>} />
+            <button type="button" className="shop-still" onClick={() => setStill(!still)}>{still ? 'Play' : 'Pause'}</button>
           </div>
 
           <section id="shop" className="shop-part" aria-labelledby="shop-title">
@@ -229,26 +193,23 @@ const css = `
 body { margin: 0; background: #f4f2ec; }
 .shop { color: var(--ph-text); font: 400 17px/1.5 Barlow, system-ui, sans-serif; }
 .shop p { margin: 0; }
-.shop h1 { margin: 0; font-size: clamp(38px, 5.4vw, 68px); line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
 .shop h2 { margin: 0; font-size: clamp(28px, 3vw, 38px); line-height: 1.1; }
 .shop [id] { scroll-margin-top: 24px; }
 .shop .ph-navbar-row { max-width: 1180px; margin: 0 auto; padding-inline: 32px; }
 .shop-part { max-width: 1180px; margin: 0 auto; padding: 96px 32px 0; }
 footer.shop-part { padding-block: 72px 56px; }
 
-.shop-top { display: grid; grid-template-columns: 5fr 6fr; gap: 56px; align-items: center; padding-top: 56px; }
-.shop-window { gap: 8px !important; justify-items: stretch !important; }
-.shop-top > div { display: grid; gap: 24px; justify-items: start; }
-.shop-top p { font-size: 20px; max-width: 32ch; }
+.shop-top { position: relative; background: #1f7a62; }
+.shop-top .ph-hero { min-height: max(560px, calc(100svh - 150px)); }
+.shop .shop-top .ph-card-title { font-size: clamp(32px, 4.4vw, 54px); line-height: 1.04; }
+.shop-still { position: absolute; right: 16px; bottom: 16px; z-index: 1; min-height: 36px; padding: 6px 14px; border: 0; border-radius: 4px; background: rgb(18 50 46 / .82); color: #fff; font: 600 15px/1.4 Barlow, system-ui, sans-serif; cursor: pointer; }
+.shop-still:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 /* The grain lies over every drawing. Middle grey leaves the color as it is. */
 .shop-art { position: relative; isolation: isolate; display: block; overflow: hidden; }
 .shop .shop-grain, .shop-detail .shop-grain, .shop-lines .shop-grain { --c: transparent; clip-path: none; box-shadow: none; mix-blend-mode: hard-light; pointer-events: none; }
 .shop-art svg { display: block; width: 100%; height: 100%; }
 .shop-art path { filter: drop-shadow(0 1.5px 1px rgb(30 25 15 / .38)); }
-.shop-window .shop-art { overflow: visible; } .shop .shop-window .shop-grain { inset: 4%; }
-.shop-still { justify-self: end; min-height: 32px; padding: 4px 10px; border: 0; border-radius: 4px; background: none; color: inherit; font: 600 15px/1.4 Barlow, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.shop-still:focus-visible { outline: 3px solid var(--ph-focus); }
 
 .shop-choose { display: grid; grid-template-columns: 1fr 340px 200px; gap: 24px; align-items: end; margin-bottom: 36px; }
 .shop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 0; padding: 0; list-style: none; }
@@ -277,38 +238,11 @@ footer.shop-part { padding-block: 72px 56px; }
   .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } .shop-grid[data-all] > :first-child { grid-column: auto; }
 }
 @media (max-width: 760px) {
+  .shop-still { top: 16px; bottom: auto; }
   .shop-part { padding: 64px 20px 0; } .shop .ph-navbar-row { padding-inline: 20px; }
-  .shop-top, .shop-two { grid-template-columns: minmax(0, 1fr); gap: 40px; } .shop-top { padding-top: 36px; }
+  .shop-two { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .shop-bar { display: grid; position: sticky; bottom: 0; z-index: 3; padding: 12px 20px 16px; }
 }
 @media (max-width: 560px) { .shop-grid, .shop-choose { grid-template-columns: minmax(0, 1fr); } .shop-grid .ph-card-content { grid-template-rows: 220px auto 1fr auto; } }
-
-/* The window moves only for those who did not ask for less motion. */
-.shop-flight { transform: translate(-90px, 0); } .shop-scrap { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .shop-look svg { transition: none; } .shop-still { display: none; } }
-@media (prefers-reduced-motion: no-preference) {
-  .shop-swing { animation: shop-swing 5.2s ease-in-out infinite alternate; }
-  .shop-lantern path:nth-child(4) { animation: shop-glow 3.6s ease-in-out infinite alternate; }
-  .shop-crane path:nth-child(2) { transform-origin: 66px 62px; animation: shop-flap 1.5s ease-in-out infinite alternate; }
-  .shop-crane path:nth-child(1) { transform-origin: 48px 66px; animation: shop-flap 1.5s -.4s ease-in-out infinite alternate; }
-  .shop-popup { transform-origin: 60px 92px; animation: shop-popup 11s ease-in-out infinite; }
-  .shop-boat { transform-origin: 142px 470px; animation: shop-boat 3.4s ease-in-out infinite alternate; }
-  .shop-wave { animation: shop-wave 4s linear infinite; } .shop-back { animation-duration: 6s; animation-direction: reverse; }
-  .shop-mat path:nth-child(n + 3) { animation: shop-draw 5s ease-in-out infinite; }
-  .shop-flight { animation: shop-flight 15s linear infinite; }
-  .shop-bird { animation: shop-bob 1.6s ease-in-out infinite alternate; }
-  .shop-near, .shop-far { transform-origin: 0 2px; animation: shop-flap .4s ease-in-out infinite alternate; }
-  .shop-scrap { animation: shop-scrap 12s linear infinite; }
-  [data-still] * { animation-play-state: paused !important; }
-}
-@keyframes shop-swing { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
-@keyframes shop-glow { from { fill: #ffc861; } to { fill: #fff0b8; } }
-@keyframes shop-flap { from { transform: scaleY(1); } to { transform: scaleY(.55); } }
-@keyframes shop-popup { 0%, 62%, 100% { transform: none; } 70%, 78% { transform: skewX(-28deg) scaleY(.05); } 87% { transform: skewX(4deg) scaleY(1.08); } 92% { transform: skewX(-1deg) scaleY(.97); } }
-@keyframes shop-boat { from { transform: translateY(5px) rotate(-4deg); } to { transform: translateY(-4px) rotate(4deg); } }
-@keyframes shop-wave { to { transform: translateX(40px); } }
-@keyframes shop-draw { 0%, 100% { transform: none; } 25% { transform: translate(6px, -7px); } 50% { transform: translate(12px, 1px); } 75% { transform: translate(5px, 5px); } }
-@keyframes shop-flight { 0% { transform: translate(-70px, 236px); } 26% { transform: translate(170px, 226px); } 52% { transform: translate(385px, 165px); } 72% { transform: translate(540px, 62px); } 88%, 100% { transform: translate(720px, 30px); } }
-@keyframes shop-bob { from { transform: translateY(-5px) rotate(-5deg); } to { transform: translateY(6px) rotate(3deg); } }
-@keyframes shop-scrap { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 50% { transform: translate(34px, 260px) rotate(200deg); } 100% { transform: translate(-10px, 540px) rotate(430deg); opacity: 1; } }
 `;

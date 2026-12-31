@@ -9,6 +9,6 @@ createRoot(document.getElementById('root')!).render(
     <aside aria-label="About this page" style={{ padding: '14px 20px', background: '#17403d', color: '#fffaf0', font: '600 16px/1.5 system-ui, sans-serif', textAlign: 'center' }}>
       This shop is an example. Nothing is sold or sent. <Link href="../../#/templates" style={{ color: 'inherit', display: 'inline' }}>Get the code of this page</Link>
     </aside>
-    <Shop onOrder={() => new Promise((done) => setTimeout(done, 900))} />
+    <Shop scenes="../../scenes" onOrder={() => new Promise((done) => setTimeout(done, 900))} />
   </>,
 );

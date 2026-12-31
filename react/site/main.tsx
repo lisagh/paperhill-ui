@@ -237,7 +237,8 @@ function Start() {
   );
 }
 
-const askShop = 'Add the paper shop template to this project and fit it to our products. It is one file: https://raw.githubusercontent.com/lisagh/paperhill-ui/main/react/site/templates/shop/Shop.tsx. It needs paperhill-ui from npm.';
+const shopParts = parts.map((part) => `shop-${part}`);
+const askShop = `Add the paper shop template to this project and fit it to our products. The page is one file: https://raw.githubusercontent.com/lisagh/paperhill-ui/main/react/site/templates/shop/Shop.tsx. It needs paperhill-ui from npm, and these files from https://lisagh.github.io/paperhill-ui/scenes/ in public/scenes: ${shopParts.join(', ')}.`;
 
 function Templates() {
   return (
@@ -245,16 +246,16 @@ function Templates() {
       <Card title="Templates" headingLevel={1} layers={2}><p className="lead">Whole pages that work. Take one, put in your own words and prices, and go on from there.</p></Card>
       <Card title="A small shop">
         <div className="template">
-          <a className="shot" href="./templates/shop/index.html"><img src="./templates/shop.webp" width="1280" height="800" alt="Open the shop: a headline beside a shop window cut from paper" /></a>
+          <a className="shot" href="./templates/shop/index.html"><img src="./templates/shop.webp" width="1280" height="800" alt="Open the shop: a paper shop on a cutting mat, with lanterns, folded cranes and boats" /></a>
           <div>
             <p>Products to filter and sort, a basket, and a checkout that says what is missing.</p>
-            <p>The drawings are in the file, so there is nothing else to save. You connect your own payment.</p>
+            <p>The moving table at the top is made for this shop. You connect your own payment.</p>
             <Button onClick={() => { location.href = './templates/shop/index.html'; }}>Try the shop</Button>
           </div>
         </div>
         <Tabs label="How to use it" tabs={[
           { value: 'assistant', label: 'AI assistant', content: <div className="ask"><p>Paste this into Claude Code, Codex or another assistant.</p><Code label="Request for an assistant">{askShop}</Code></div> },
-          { value: 'code', label: 'Code', content: <div className="ask long"><p>Install paperhill-ui and save this as Shop.tsx.</p><Code label="Code of the shop">{shopCode}</Code></div> },
+          { value: 'code', label: 'Code', content: <div className="ask long"><p>Install paperhill-ui and save this as Shop.tsx. Save these seven files, the moving picture at the top, in <code>public/scenes</code>.</p><ul className="files">{shopParts.map((part) => <li key={part}><a href={`./scenes/${part}`} download>{part}</a></li>)}</ul><Code label="Code of the shop">{shopCode}</Code></div> },
         ]} />
       </Card>
     </div>

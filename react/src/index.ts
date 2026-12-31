@@ -6,14 +6,20 @@ export { NumberField, SearchField, TextArea, TextField, type NumberFieldProps, t
 export { Checkbox, RadioGroup, SegmentedControl, Slider, Switch, type CheckboxProps, type Option, type RadioGroupProps, type SegmentedControlProps, type SliderProps, type SwitchProps } from './Choice';
 export { Combobox, Select, type ComboboxProps, type SelectProps } from './Select';
 export { Calendar, DatePicker, type CalendarProps, type DatePickerProps } from './Calendar';
+export { FileUpload, type FileUploadProps } from './FileUpload';
+export { Rating, type RatingProps } from './Rating';
 // Navigation
 export { Accordion, Breadcrumbs, Pagination, Steps, Tabs, type AccordionProps, type BreadcrumbsProps, type PaginationProps, type StepsProps, type Tab, type TabsProps } from './Navigation';
+export { NavBar, type NavBarProps, type NavLink } from './NavBar';
 // Over the page
 export { Dialog, Drawer, Popover, Toast, Tooltip, type DialogProps, type PopoverProps, type ToastProps, type TooltipProps } from './Overlay';
 // Feedback
 export { EmptyState, Notice, ProgressBar, Skeleton, Spinner, type EmptyStateProps, type NoticeProps, type ProgressBarProps, type SkeletonProps, type SpinnerProps, type Tone } from './Content';
 // Content
 export { Avatar, Badge, Card, Divider, List, Table, Tag, TagGroup, type AvatarProps, type BadgeProps, type CardProps, type Column, type ListItem, type ListProps, type Sort, type TableProps, type TagGroupProps, type TagProps } from './Content';
+export { Carousel, type CarouselProps, type Slide } from './Carousel';
+export { Hero, type HeroProps } from './Hero';
+export { Timeline, type TimelineItem, type TimelineProps } from './Timeline';
 export { Icon, type IconName } from './Icon';
 
 export * from './themes';

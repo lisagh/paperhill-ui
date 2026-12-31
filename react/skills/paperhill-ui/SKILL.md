@@ -1,11 +1,11 @@
 ---
 name: paperhill-ui
-description: Build React interfaces with Paperhill UI (the package paperhill-ui), 41 accessible components with an optional cut-paper style. Use when a project imports this package, or when someone asks for Paperhill UI, or asks to install it, add its forms, dialogs, menus or tables, turn on the paper style, change its colors or theme, or show one of its animated paper scenes.
+description: Build React interfaces with Paperhill UI (the package paperhill-ui), 47 accessible components with an optional cut-paper style. Use when a project imports this package, or when someone asks for Paperhill UI, or asks to install it, add its forms, dialogs, menus or tables, turn on the paper style, change its colors or theme, or show one of its animated paper scenes.
 ---
 
 # Paperhill UI for React
 
-41 components for React 18 and 19, on the web only. Two looks: plain, or cut and layered paper. No dependencies except React.
+47 components for React 18 and 19, on the web only. Two looks: plain, or cut and layered paper. No dependencies except React.
 
 ## 1. Install
 
@@ -38,6 +38,7 @@ import { ThemeProvider, createTheme, palettes } from 'paperhill-ui/theme';
 ```
 
 - Ready-made: `autumn` (white paper with red, green and yellow sheets; use it if the user has no wish), `blue`, `green`, `graphite` (white paper, one color), `berry` (colored paper), `night` (dark).
+- The website names them after their scenes: Snow is `blue`, Village `autumn`, Forest `green`, Coast `graphite`, Lavender `berry`, Camp `night`.
 - `createTheme('#rrggbb')` makes a whole theme from one color and keeps the text readable. It darkens a color that is too light. Add `{ mode: 'dark' }` for a dark one, or your own values: `createTheme('#2c5f4a', { danger: '#8c1c1c' })`.
 - Without `ThemeProvider`, the colors follow the device's light or dark setting.
 - A style sheet can set the same values: `--ph-accent`, `--ph-surface`, `--ph-text`, `--ph-text-muted`, `--ph-border-field`, `--ph-danger` and so on.
@@ -71,6 +72,8 @@ for part in wide-1440.webp wide-2560.webp wide-open.mp4 wide-loop.mp4 tall-1080.
 
 ## 4. Choose the component
 
+`Rating`, `FileUpload`, `NavBar`, `Hero`, `Carousel` and `Timeline` need version 0.3.0 or later.
+
 | Need | Use |
 |---|---|
 | Something happens on this page | `Button` (`variant`: primary, secondary, danger; `color`; `loading`), `IconButton` (`label`, `icon`, `color`) |
@@ -82,6 +85,10 @@ for part in wide-1440.webp wide-2560.webp wide-open.mp4 wide-loop.mp4 tall-1080.
 | One of 2 to 5 | `RadioGroup`; `SegmentedControl` for short words, such as views |
 | One of 6 or more | `Select`; `Combobox` when the list is long enough to filter |
 | About how much | `Slider` (`min`, `max`, `step`, `format`) |
+| A number of stars | `Rating` (`max`; `readOnly` shows one, also 4.5) |
+| Files | `FileUpload` (`accept`, `multiple`, `maxSize` in MB, `onChange` gives `File[]`). Check the files on the server too |
+| The top of a site | `NavBar` (`name`, `logo`, `href`, `links: { label, href, current?, onClick? }[]`, children at the end). It makes its own `<header>` and phone menu |
+| The first screen of a site | `Hero` (`title`, `text`, `actions`, `place`, `background`: a `Scene` or a picture). With a moving Scene, give people a switch to stop it |
 | A date | `DatePicker`; `Calendar` when it is always open. Dates are text: `2027-01-20` |
 | Parts of one page | `Tabs` (`tabs: { value, label, content }[]`), `Accordion` (`items: { title, content }[]`) |
 | Where am I | `Breadcrumbs`, `Steps` (`current` counts from 0), `Pagination` (`page` counts from 1) |
@@ -93,6 +100,8 @@ for part in wide-1440.webp wide-2560.webp wide-open.mp4 wide-loop.mp4 tall-1080.
 | Nothing there | `EmptyState` (`title`, `text`, `action`) |
 | A block of content | `Card` (`title`, `headingLevel`, `layers`, `banner`), `Divider` |
 | Rows | `List` (`items: { title, detail?, start?, href? or onClick? }[]`), `Table` (`columns`, `rows` with an `id`, `sort`, `onSort`) |
+| Cards to look through | `Carousel` (`label`, `slides: { title, content }[]`). Do not hide something important in it |
+| A career, the plan of a day | `Timeline` (`label`, `items: { time, title, content? }[]`, `headingLevel`) |
 | Small things | `Badge` (`tone`), `Tag`, `TagGroup`, `Avatar` (`name`, `src`), `Icon` (`name`) |
 
 Every prop is in the package's types, `dist/types/react/src/*.d.ts`. Read them instead of guessing; props of MUI or shadcn/ui do not work here.

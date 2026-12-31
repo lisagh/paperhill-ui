@@ -4,7 +4,7 @@ Accessible React components made of cut paper. **[See them and try them](https:/
 
 ![The Paperhill UI website: a small paper village behind a paper card with two buttons](docs/village.webp)
 
-- **41 components** for forms, navigation, dialogs, feedback and content. They use the browser's own buttons, checkboxes, dialogs and tables, and need nothing but React.
+- **47 components** for forms, navigation, dialogs, feedback and content. They use the browser's own buttons, checkboxes, dialogs and tables, and need nothing but React.
 - **Your colors.** One color is enough: the rest is worked out, and text stays readable in light and dark. Six ready palettes and eight button colors are included.
 - **Paper is optional.** Cut edges, layers and grain come from one style sheet. Leave it out and the same components are plain.
 - **Accessibility is part of each component**: labels, errors, keyboard, focus and touch size.

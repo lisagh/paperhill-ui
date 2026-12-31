@@ -1,6 +1,6 @@
 {
   "name": "paperhill-ui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Accessible React components made of cut paper, with six animated paper scenes.",
   "keywords": ["react", "components", "ui", "design-system", "accessibility", "wcag", "paper", "theme"],
   "homepage": "https://lisagh.github.io/paperhill-ui/",

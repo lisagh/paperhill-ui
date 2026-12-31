@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import * as UI from '../src';
+import { Scene, sceneNames, type SceneName } from '../src/Scene';
+import { wantsMotion } from '../src/film';
 
 /*
   What the Components page can show. One entry: a live example, the props a visitor can change, and the code for it.
@@ -18,7 +20,7 @@ const count = (label: string, start: number, min: number, max: number, usual?: n
 const none = 'none';
 const colors = ['theme', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'gray'];
 const tones = ['info', 'success', 'warning', 'danger'];
-const icons = ['check', 'minus', 'plus', 'close', 'up', 'down', 'left', 'right', 'search', 'calendar', 'info', 'alert', 'more'];
+const icons = ['check', 'minus', 'plus', 'close', 'up', 'down', 'left', 'right', 'search', 'calendar', 'info', 'alert', 'more', 'menu', 'upload'];
 
 export const cities = ['Amsterdam', 'Berlin', 'Dublin', 'Lisbon', 'Madrid', 'Oslo', 'Paris', 'Vienna'].map((label) => ({ value: label.toLowerCase(), label }));
 const sizes = [{ value: 's', label: 'Small' }, { value: 'm', label: 'Medium' }, { value: 'l', label: 'Large' }];
@@ -114,6 +116,12 @@ export const specs: Spec[] = [
   own('Calendar', forms, 'A month that is always open.', { label: text('Label', 'Delivery day'), firstDay: pick('First day', ['Sunday', 'Monday']) }, (v) => <CalendarExample v={v} />,
     (v) => `const [day, setDay] = useState<string | undefined>('2027-01-20');\n\n${tag('Calendar', [attribute('label', v.label!), 'value={day}', 'onChange={setDay}', ...(v.firstDay === 'Monday' ? ['firstDay={1}'] : [])])}`),
   easy({ name: 'DatePicker', group: forms, text: 'A date from a calendar that opens. It gives text, like 2027-01-20.', props: { name: 'day' }, fixed: ['name="day"'], controls: field('Delivery day') }),
+  easy({ name: 'Rating', group: forms, text: 'A number of stars. Radio buttons underneath, so the arrow keys work.', props: { name: 'stars', defaultValue: 4 }, fixed: ['name="stars"', 'defaultValue={4}'], controls: { ...field('How was the paper?'), max: count('Stars', 5, 3, 10, 5), readOnly: flag('Only shows a rating') } }),
+  easy({ name: 'FileUpload', group: forms, text: 'Choose files or drop them into the envelope.', props: { name: 'files' }, fixed: ['name="files"'], controls: { ...field('Your drawings', 'Pictures or PDF, up to 5 MB each.'), accept: text('Types', 'image/*,.pdf'), multiple: flag('More than one', true), maxSize: count('Largest, in MB', 5, 1, 50) } }),
+
+  own('NavBar', navigation, 'The strip across the top of a site. Too narrow for the links? They go behind a Menu button.', { name: text('Name', 'Paper Studio'), button: text('Button', 'Book a class') },
+    (v) => <div style={{ width: '100%' }}><UI.NavBar name={String(v.name)} href="#/components/NavBar" label="Example" links={['Classes', 'Gallery', 'About'].map((label, i) => ({ label, href: '#/components/NavBar', current: i === 0 }))}>{v.button && <UI.Button>{String(v.button)}</UI.Button>}</UI.NavBar></div>,
+    (v) => tag('NavBar', [attribute('name', v.name!), "links={[\n    { label: 'Classes', href: '/classes', current: true },\n    { label: 'Gallery', href: '/gallery' },\n    { label: 'About', href: '/about' },\n  ]}"], v.button ? `<Button>${child(String(v.button))}</Button>` : undefined)),
 
   easy({ name: 'Tabs', group: navigation, text: 'Parts of one page, one at a time.', controls: { label: text('Label', 'Product') },
     props: { tabs: [{ value: 'about', label: 'About', content: <p>Thick card with a soft surface.</p> }, { value: 'care', label: 'Care', content: <p>Keep it flat and dry.</p> }, { value: 'reviews', label: 'Reviews', content: <p>No reviews yet.</p> }] },
@@ -141,6 +149,15 @@ export const specs: Spec[] = [
   easy({ name: 'EmptyState', group: feedback, text: 'Says that there is nothing here yet, and what to do.', props: { action: <UI.Button>Write one</UI.Button> }, fixed: ['action={<Button>Write one</Button>}'], controls: { title: text('Title', 'No messages yet'), text: text('Text', 'New messages will be here.') } }),
 
   easy({ name: 'Card', group: content, text: 'A sheet of paper with a heading. Other sheets can lie behind it.', inside: 'children', controls: { title: text('Title', 'Account settings'), children: text('Text', 'Your name and address.'), layers: count('Sheets behind', 2, 0, 2, 1), banner: flag('Strip along the top') } }),
+  own('Hero', content, 'The first thing on a page. Its words lie on a sheet, so they can be read on any scene.', { title: text('Title', 'Learn to fold paper'), text: text('Text', 'Small classes for children and adults, every Saturday.'), scene: { type: 'choice', label: 'Scene', options: [none, ...sceneNames], start: 'forest' }, moving: flag('Moving', typeof matchMedia === 'function' && wantsMotion()), place: pick('Place', ['start', 'center']) },
+    (v) => <UI.Hero title={String(v.title)} text={String(v.text)} headingLevel={2} place={v.place as 'start'} actions={<><UI.Button>Book a class</UI.Button><UI.Button variant="secondary">See the gallery</UI.Button></>} background={v.scene === none ? undefined : <Scene key={String(v.scene)} name={v.scene as SceneName} files="./scenes" shape="wide" moving={!!v.moving} />} />,
+    (v) => `${v.scene === none ? '' : "import { Scene } from 'paperhill-ui/scene';\n\n"}${tag('Hero', [attribute('title', v.title!), ...(v.text ? [attribute('text', v.text)] : []), ...(v.place === 'center' ? ['place="center"'] : []), ...(v.scene === none ? [] : [`background={<Scene name="${v.scene}"${v.moving ? '' : ' moving={false}'} />}`]), 'actions={<><Button>Book a class</Button><Button variant="secondary">See the gallery</Button></>}'])}`),
+  easy({ name: 'Carousel', group: content, text: 'A pile of cards, one on top. Use the buttons, or swipe on a phone.', controls: { label: text('Label', 'Our classes') },
+    props: { slides: [['Folding for beginners', 'A boat, a crane and a box. You need no experience.', 'village'], ['Pop-up cards', 'Cards with a house that stands up when they open.', 'coast'], ['Paper lanterns', 'Cut the shapes, then put a light inside.', 'camp'], ['Winter scenes', 'Snow, trees and mountains from white card.', 'mountain']].map(([title, about, scene]) => ({ title, content: <div className="stack"><img src={`./scenes/${scene}-wide-1440.webp`} alt="" style={{ aspectRatio: '16 / 9', width: '100%', objectFit: 'cover', borderRadius: 4 }} /><div><strong>{title}</strong><p>{about}</p></div></div> })) },
+    fixed: ["slides={[\n    { title: 'Folding for beginners', content: <><strong>Folding for beginners</strong><p>A boat, a crane and a box.</p></> },\n    { title: 'Pop-up cards', content: <><strong>Pop-up cards</strong><p>A house that stands up.</p></> },\n    { title: 'Paper lanterns', content: <><strong>Paper lanterns</strong><p>Put a light inside.</p></> },\n  ]}"] }),
+  easy({ name: 'Timeline', group: content, text: 'Things in the order they happen: a career, or the plan of a day.', controls: { label: text('Label', 'Plan of the day'), headingLevel: count('Heading level', 3, 2, 6, 3) },
+    props: { items: [{ time: '9:30', title: 'Doors open', content: <p>Tea and a table full of paper.</p> }, { time: '10:00', title: 'First folds', content: <p>We make a boat together.</p> }, { time: '12:00', title: 'Show and tell' }] },
+    fixed: ["items={[\n    { time: '9:30', title: 'Doors open', content: <p>Tea and a table full of paper.</p> },\n    { time: '10:00', title: 'First folds', content: <p>We make a boat together.</p> },\n    { time: '12:00', title: 'Show and tell' },\n  ]}"] }),
   easy({ name: 'Badge', group: content, text: 'One word about a thing.', inside: 'children', controls: { children: text('Word', 'Sent'), tone: pick('Tone', tones, 'info', 'success') } }),
   easy({ name: 'Tag', group: content, text: 'A label that can be taken off.', props: { onRemove: () => {} }, fixed: ['onRemove={remove}'], controls: { label: text('Label', 'Thick') } }),
   own('TagGroup', content, 'Several tags. Taking one off moves the focus to the next.', { label: text('Label', 'Filters') }, (v) => <TagsExample v={v} />,

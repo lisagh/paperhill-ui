@@ -13,8 +13,8 @@ import { importsFor, specs, startValues, type Control, type Spec, type Value } f
 
 /* ---- The look: chosen once, used on every page ---- */
 const looks = {
-  autumn: { name: 'Village', back: '#c9b27e' }, blue: { name: 'Blue', back: '#dbe6f1' }, green: { name: 'Green', back: '#abb879' }, graphite: { name: 'Graphite', back: '#bebcb3' },
-  berry: { name: 'Berry', back: '#a79bb5' }, night: { name: 'Night', back: '#102d3b' },
+  blue: { name: 'Snow', back: '#dbe6f1' }, autumn: { name: 'Village', back: '#c9b27e' }, green: { name: 'Forest', back: '#abb879' }, graphite: { name: 'Coast', back: '#bebcb3' },
+  berry: { name: 'Lavender', back: '#a79bb5' }, night: { name: 'Camp', back: '#102d3b' },
 } as const;
 type Ready = keyof typeof looks;
 /** The palettes that have a paper world behind the page. */
@@ -83,7 +83,7 @@ function Home({ scene }: { scene: boolean }) {
       <div className={scene ? 'hero over-scene' : 'hero'}>
         <Card title="Interfaces made of cut paper" headingLevel={1} layers={2}>
           {!scene && <Hills />}
-          <p className="lead">41 accessible React components, in your colors.</p>
+          <p className="lead">47 accessible React components, in your colors.</p>
           <div className="row"><Button onClick={() => go('/components/Button')}>Try the components</Button><Button variant="secondary" onClick={() => go('/start')}>Get started</Button></div>
         </Card>
       </div>
@@ -209,7 +209,7 @@ function Start() {
         <p>Then ask, for example: “Make a sign-up form with Paperhill UI. Our color is #2c5f4a.”</p>
       </Card>
       <Card title="2. Or install it yourself"><Code label="Command to install">npm install paperhill-ui</Code></Card>
-      <Card title="3. Put it around your app"><Code label="Code to set it up">{`import 'paperhill-ui/styles.css';\nimport 'paperhill-ui/paper.css';   // leave this out for the plain look\nimport { ThemeProvider, palettes } from 'paperhill-ui/theme';\n\n<ThemeProvider theme={palettes.autumn} className="ph-paper">\n  <App />\n</ThemeProvider>`}</Code></Card>
+      <Card title="3. Put it around your app"><Code label="Code to set it up">{`import 'paperhill-ui/styles.css';\nimport 'paperhill-ui/paper.css';   // leave this out for the plain look\nimport { ThemeProvider, palettes } from 'paperhill-ui/theme';\n\n<ThemeProvider theme={palettes.blue} className="ph-paper">\n  <App />\n</ThemeProvider>`}</Code></Card>
       <Card title="What is tested">
         <p>Every component is tested automatically against the WCAG 2.2 A and AA rules that a program can check, and used with a keyboard and a mouse in Chromium, Firefox and WebKit, the engine of Safari.</p>
         <p>Not tried yet: screen readers and Android.</p>
@@ -225,7 +225,7 @@ const pages = [['', 'Home'], ['components', 'Components'], ['colors', 'Colors'],
 
 function App() {
   const [[page = '', name = 'Button'], setPath] = useState(read);
-  const [look, setLook] = useState<Look>({ theme: 'autumn', color: '#2c5f4a', dark: false, paper: true, moving: movesAtFirst });
+  const [look, setLook] = useState<Look>({ theme: 'blue', color: '#2c5f4a', dark: false, paper: true, moving: movesAtFirst });
   const change = (part: Partial<Look>) => setLook((now) => ({ ...now, ...part }));
   const main = useRef<HTMLElement>(null), first = useRef(true);
   const theme = useMemo(() => (look.theme === 'own' ? createTheme(look.color, { mode: look.dark ? 'dark' : 'light' }) : palettes[look.theme]), [look]);
@@ -247,11 +247,11 @@ function App() {
   // It moves on the first page only: the other pages are for reading.
   useEffect(() => showScene(scene, look.moving && page === ''), [scene, look.moving, page]);
 
-  const body: ReactNode = page === 'components' ? <Components name={name} /> : page === 'colors' ? <Colors look={look} change={change} theme={theme} /> : page === 'scenes' ? <Scenes first={scene ?? 'village'} /> : page === 'start' ? <Start /> : <Home scene={!!scene} />;
+  const body: ReactNode = page === 'components' ? <Components name={name} /> : page === 'colors' ? <Colors look={look} change={change} theme={theme} /> : page === 'scenes' ? <Scenes first={scene ?? 'mountain'} /> : page === 'start' ? <Start /> : <Home scene={!!scene} />;
   return (
     <ThemeProvider theme={theme} className={look.paper ? 'ph-paper' : undefined}>
       <a className="skip" href="#main" onClick={(event) => { event.preventDefault(); main.current?.focus(); }}>Skip to the content</a>
-      <header>
+      <header className="site-top">
         <i className="ph-cut strip" aria-hidden="true" />
         <a className="brand" href="#/"><Logo />Paperhill UI</a>
         <nav aria-label="Site">{pages.map(([key, label]) => <a key={key} href={`#/${key}`} aria-current={key === page ? 'page' : undefined}>{label}</a>)}</nav>

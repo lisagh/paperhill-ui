@@ -4,7 +4,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import * as library from '../src';
 import { importsFor, specs, startValues } from '../site/specs';
 
-beforeAll(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+beforeAll(() => { window.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as never; HTMLCanvasElement.prototype.getContext = () => null; });
 afterEach(cleanup);
 
 it('shows every component once', () => {

@@ -134,6 +134,7 @@
 .ph-paper .ph-card-content { gap: 18px; padding: 36px 34px 44px; }
 .ph-paper .ph-card-content:has(> .ph-hills) { padding: 128px 28px 36px; }
 .ph-paper .ph-card-title { font-size: 26px; }
+.ph-paper .ph-hero .ph-card-title { font-size: clamp(28px, 5vw, 40px); }
 
 /* <Hills /> along the top of a Card. Each layer is <b><i class="sheet" /></b>: one throws the shadow, the other is the cut shape. */
 .ph-paper .ph-cut { position: absolute; inset: 0; background: var(--_grain) 0 0 / 320px var(--c, var(--_card)); background-blend-mode: hard-light; clip-path: var(--cut); box-shadow: inset 1.5px 2px 0 rgb(255 246 220 / .5); }
@@ -142,6 +143,42 @@
 .ph-hills > :nth-child(1) { --c: var(--_sheet-2); --cut: var(--hill-1); }
 .ph-hills > :nth-child(2) { --c: var(--_sheet-3); --cut: var(--hill-2); }
 .ph-hills > :nth-child(3) { --c: var(--_sheet-1); --cut: var(--hill-3); }
+
+/* ---- NavBar: a strip of paper across the top ---- */
+.ph-paper .ph-navbar { isolation: isolate; border: 0; background: none; color: var(--_ink); filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--_shadow) 45%, transparent)) drop-shadow(0 4px 7px color-mix(in srgb, var(--_shadow) 28%, transparent)); }
+.ph-paper .ph-navbar::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut-strip); background: var(--_grain) 0 0 / 320px var(--_card); background-blend-mode: hard-light; }
+.ph-paper .ph-navbar-row { padding-block: 10px 14px; }
+
+/* ---- Carousel: every card is a sheet of its own ---- */
+.ph-paper .ph-pile { margin: 4px 14px 14px; }
+.ph-paper .ph-slide { padding: 28px 28px 34px; }
+
+/* ---- Timeline: slips of paper on a thread ---- */
+.ph-paper .ph-timeline > li:not(:last-child)::before { border-inline-start: 2.5px dashed var(--_sheet-1); }
+.ph-paper .ph-pin { top: 18px; background: var(--_grain) 0 0 / 320px var(--_sheet-1); background-blend-mode: hard-light; border-radius: 47% 53% 51% 49% / 53% 48% 52% 47%; box-shadow: 0 0 0 3px var(--_card), 0 3px 0 3px color-mix(in srgb, var(--_shadow) 30%, transparent), 2px 5px 5px 3px color-mix(in srgb, var(--_shadow) 28%, transparent); }
+.ph-paper .ph-moment { position: relative; isolation: isolate; padding: 14px 20px 18px; color: var(--_ink); filter: var(--_lie); }
+.ph-paper .ph-moment::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut-card); background: var(--_grain) 0 0 / 320px var(--_lifted); background-blend-mode: hard-light; box-shadow: inset 1.5px 2px 0 rgb(255 246 220 / .45); }
+
+/* ---- Rating: stars cut from yellow card. An empty one is only drawn ---- */
+.ph-paper .ph-star-full { fill: var(--paper-star, #ffd35c); }
+.ph-paper .ph-star-empty { fill: transparent; }
+.ph-paper .ph-star-edge { stroke: color-mix(in srgb, var(--_ink) 72%, transparent); stroke-dasharray: 3 2.5; }
+.ph-paper .ph-star-cut:has(.ph-star-full) .ph-star-edge { stroke-dasharray: none; }
+.ph-paper .ph-star-cut:has(.ph-star-full:not([clip-path])) { filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--_shadow) 55%, transparent)) drop-shadow(1px 3px 2px color-mix(in srgb, var(--_shadow) 34%, transparent)); }
+.ph-paper .ph-star > input:checked + .ph-star-cut { animation: paper-put .22s ease-out; }
+
+/* ---- FileUpload: a letter in an open envelope. It comes up when a file is held over it ---- */
+.ph-paper .ph-upload { height: 176px; border: 0; background: none; isolation: isolate; filter: var(--_lie); }
+.ph-paper :is(.ph-upload-back, .ph-upload-pocket) { display: block; position: absolute; inset: 44px 0 0; background: var(--_grain) 0 0 / 320px color-mix(in srgb, var(--_sheet-2) 72%, var(--_shadow)); background-blend-mode: hard-light; border-radius: 5px 7px 6px 8px; }
+.ph-paper .ph-upload-back { z-index: -2; }
+.ph-paper .ph-upload-letter { position: absolute; inset: 6px 26px 14px; z-index: -1; align-items: flex-start; min-height: 0; padding: 24px 16px; border-radius: 4px 6px 0 0; background: var(--_grain) 0 0 / 320px var(--_lifted); background-blend-mode: hard-light; color: var(--_ink); box-shadow: 0 1px 4px color-mix(in srgb, var(--_shadow) 45%, transparent); transition: transform .2s ease-out; }
+.ph-paper .ph-upload-pocket { inset-block-start: 84px; background-color: var(--_sheet-2); clip-path: polygon(0 0, 49% 40%, 51% 40%, 100% 0, 100% 100%, 0 100%); }
+.ph-paper .ph-upload:is(:hover, [data-over]):not(:has(input:disabled)) > .ph-upload-letter { transform: translateY(-5px); }
+.ph-paper .ph-upload[data-invalid] > .ph-upload-letter { box-shadow: inset 0 4px 0 var(--ph-danger); }
+.ph-paper .ph-upload:has(input:disabled) { filter: none; }
+.ph-paper .ph-upload:has(input:disabled) > :is(.ph-upload-back, .ph-upload-pocket) { display: none; }
+.ph-paper .ph-upload:has(input:disabled) > .ph-upload-letter { inset: 6px 0 0; align-items: center; border: var(--_dashed); background: none; box-shadow: none; }
+.ph-paper .ph-files > li + li { border-top: 1px dashed color-mix(in srgb, var(--_ink) 32%, transparent); }
 
 /* ---- Larger sheets ---- */
 .ph-paper .ph-popup { --cut: var(--cut-card); padding: 8px; color: var(--_ink); transform-origin: top; animation: paper-unfold .28s cubic-bezier(.2, 1.2, .4, 1); }
@@ -204,5 +241,6 @@
 }
 @media (forced-colors: active) {
   .ph-paper :is(.ph-button, .ph-popup, .ph-sheet, .ph-notice, .ph-tabpanel, .ph-tag, .ph-card-face, .ph-tab, .ph-input, .ph-select) { border: 1px solid CanvasText; filter: none; }
+  .ph-paper :is(.ph-navbar, .ph-moment, .ph-upload-letter) { border: 1px solid CanvasText; filter: none; }
   .ph-paper .ph-input:is(:focus, [aria-invalid='true']) { border-width: 2px; }
 }

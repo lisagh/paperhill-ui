@@ -6,7 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as library from '../src';
 import {
   Accordion, Avatar, Badge, Breadcrumbs, Button, Calendar, Card, Checkbox, Combobox, DatePicker, Dialog, Divider, Drawer, EmptyState, IconButton, Link, List, Menu, Notice, NumberField, Pagination,
-  Popover, ProgressBar, RadioGroup, SearchField, SegmentedControl, Select, Skeleton, Slider, Spinner, Steps, Switch, Table, Tabs, Tag, TagGroup, TextArea, TextField, ThemeProvider, Toast, Tooltip,
+  Carousel, FileUpload, Hero, NavBar, Rating, Timeline, Popover, ProgressBar, RadioGroup, SearchField, SegmentedControl, Select, Skeleton, Slider, Spinner, Steps, Switch, Table, Tabs, Tag, TagGroup, TextArea, TextField, ThemeProvider, Toast, Tooltip,
   contrast, createTheme, palettes, type Theme,
 } from '../src';
 
@@ -45,6 +45,12 @@ const all: [string, ReactElement, (() => void)?][] = [
   ['Combobox', <Combobox label="Fruit" options={options} />, () => fireEvent.click(screen.getByRole('combobox'))],
   ['Calendar', <Calendar label="Day" value="2027-01-20" onChange={none} min="2027-01-05" />],
   ['DatePicker', <DatePicker label="Day" defaultValue="2027-01-20" />, () => fireEvent.click(screen.getByRole('button'))],
+  ['Rating', <><Rating label="Stars" defaultValue={3} required help="Be honest" /><Rating label="Average" readOnly value={4.5} /><Rating label="Off" disabled error="Choose one." /></>],
+  ['FileUpload', <><FileUpload label="Photo" help="Up to 5 MB" required /><FileUpload label="Files" multiple error="Add a file." /></>],
+  ['NavBar', <NavBar name="Studio" logo={<svg />} links={[{ label: 'Home', href: '#a', current: true }, { label: 'About', href: '#b' }]}><Button>Join</Button></NavBar>],
+  ['Hero', <Hero title="Fold" text="Every Saturday." background={<img src="a.webp" alt="" />} actions={<Button>Join</Button>} />],
+  ['Carousel', <Carousel label="Classes" slides={[{ title: 'Boat', content: <p>Boat</p> }, { title: 'Crane', content: <p>Crane</p> }]} />],
+  ['Timeline', <Timeline label="Day" headingLevel={2} items={[{ time: '9:30', title: 'Doors open', content: <p>Tea</p> }, { time: '10:00', title: 'Fold' }]} />],
   ['Tabs', <Tabs label="Product" tabs={[{ value: 'a', label: 'About', content: <p>Text</p> }, { value: 'b', label: 'Care', content: null }]} />],
   ['Accordion', <Accordion headingLevel={2} defaultOpen={[0]} items={[{ title: 'When?', content: <p>Soon.</p> }, { title: 'Where?', content: null }]} />],
   ['Breadcrumbs', <Breadcrumbs items={[{ label: 'Shop', href: '#shop' }, { label: 'Paper', href: '#paper' }]} />],
@@ -62,8 +68,8 @@ const all: [string, ReactElement, (() => void)?][] = [
   ['Table', <Table title="Orders" sort={{ key: 'n', down: false }} onSort={none} columns={[{ key: 'id', label: 'Order' }, { key: 'n', label: 'Sheets', sortable: true }]} rows={[{ id: 'A1', n: 3 }]} />],
 ];
 
-it('has the 41 components of the React Native library', () => {
-  expect(Object.keys(library).filter((name) => /^[A-Z]/.test(name) && name !== 'ThemeProvider')).toHaveLength(41);
+it('has the 41 components of the React Native library and six for web pages', () => {
+  expect(Object.keys(library).filter((name) => /^[A-Z]/.test(name) && name !== 'ThemeProvider')).toHaveLength(47);
 });
 
 it('has all of them, and every palette, in the skill for AI assistants', () => {
@@ -458,4 +464,95 @@ it('gives the focus back to the button that was clicked, also in Safari', () => 
     fireEvent.click(button);
     expect(focused, button.textContent!).toBe(true);
   }
+});
+
+describe('NavBar', () => {
+  it('opens its links with the Menu button and closes them with Escape or a link', () => {
+    const pressed = vi.fn((event: React.MouseEvent) => event.preventDefault());
+    render(<NavBar name="Studio" links={[{ label: 'About', href: '#b', onClick: pressed }]} />);
+    const menu = screen.getByRole('button', { name: 'Menu' });
+    fireEvent.click(menu);
+    expect(menu.getAttribute('aria-expanded')).toBe('true');
+    expect(document.getElementById(menu.getAttribute('aria-controls')!)!.dataset.open).toBe('true');
+    focus(screen.getByRole('link', { name: 'About' }));
+    key('Escape');
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(menu);
+    fireEvent.click(menu); fireEvent.click(screen.getByRole('link', { name: 'About' }));
+    expect(pressed).toHaveBeenCalledOnce();
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+  });
+});
+
+describe('Carousel', () => {
+  const slides = ['Boat', 'Crane', 'Box'].map((title) => ({ title, content: <p>{title}</p> }));
+  const now = () => document.querySelector('[data-state="now"]')!.textContent;
+  it('turns one card at a time, says which, and stops at both ends', () => {
+    const change = vi.fn();
+    render(<Carousel label="Classes" slides={slides} onChange={change} />);
+    const next = screen.getByRole('button', { name: 'Next card' });
+    expect(document.querySelectorAll('.ph-card-sheet').length).toBe(2);
+    fireEvent.click(next); fireEvent.click(next); fireEvent.click(next);
+    expect(now()).toBe('Box');
+    expect(change.mock.calls).toEqual([[1], [2]]);
+    expect(screen.getByRole('status').textContent).toBe('Box, 3 of 3');
+    expect(document.activeElement).toBe(next);
+    expect(document.querySelectorAll('.ph-card-sheet').length).toBe(0);
+  });
+  it('follows a swipe to the side, but not a scroll', () => {
+    render(<Carousel label="Classes" slides={slides} />);
+    const pile = document.querySelector('.ph-pile')!, swipe = (x: number, y: number) => { fireEvent.touchStart(pile, { touches: [{ clientX: 200, clientY: 200 }] }); fireEvent.touchEnd(pile, { changedTouches: [{ clientX: 200 + x, clientY: 200 + y }] }); };
+    swipe(-90, 5); expect(now()).toBe('Crane');
+    swipe(-90, 200); expect(now()).toBe('Crane');
+    swipe(90, 0); expect(now()).toBe('Boat');
+  });
+  it('keeps the value of its parent', () => {
+    render(<Carousel label="Classes" slides={slides} value={1} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Next card' }));
+    expect(now()).toBe('Crane');
+  });
+});
+
+describe('Rating', () => {
+  it('is a group of radio buttons that a form can send', () => {
+    const change = vi.fn();
+    render(<form><Rating label="Stars" name="stars" onChange={change} /></form>);
+    expect(new FormData(document.forms[0]!).get('stars')).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: '4 stars' }));
+    expect(change).toHaveBeenCalledWith(4);
+    expect(new FormData(document.forms[0]!).get('stars')).toBe('4');
+    expect(document.querySelectorAll('.ph-star-full').length).toBe(4);
+  });
+  it('shows a part of a star when it is read only', () => {
+    render(<Rating label="Average" readOnly value={3.5} />);
+    expect(screen.getByRole('img', { name: 'Average: 3.5 of 5 stars' })).toBeTruthy();
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(document.querySelectorAll('.ph-star-full').length).toBe(4);
+  });
+});
+
+describe('FileUpload', () => {
+  const file = (name: string, type: string, size = 10) => { const made = new File(['x'], name, { type, lastModified: 1 }); Object.defineProperty(made, 'size', { value: size }); return made; };
+  const choose = (...files: File[]) => fireEvent.change(document.querySelector('input')!, { target: { files } });
+  it('collects files, refuses others with a reason, and moves the focus after a removal', () => {
+    const change = vi.fn();
+    render(<FileUpload label="Files" multiple accept="image/*,.pdf" maxSize={1} onChange={change} />);
+    choose(file('a.png', 'image/png')); choose(file('b.PDF', 'application/pdf'), file('a.png', 'image/png'));
+    expect(change.mock.lastCall![0].map((one: File) => one.name)).toEqual(['a.png', 'b.PDF']);
+    choose(file('c.txt', 'text/plain'), file('d.png', 'image/png', 2_000_000));
+    expect(screen.getByRole('alert').textContent).toBe('Error: c.txt is not a type we can take. d.png is larger than 1 MB.');
+    expect(change.mock.lastCall![0].length).toBe(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove a.png' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove b.PDF' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove b.PDF' }));
+    expect(document.activeElement).toBe(document.querySelector('input'));
+  });
+  it('replaces the file when only one is allowed, and empties with the form', () => {
+    render(<form><FileUpload label="Photo" /></form>);
+    choose(file('a.png', 'image/png')); choose(file('b.png', 'image/png'));
+    expect(screen.getAllByRole('listitem').map((one) => one.textContent)).toEqual(['b.png10 bytes']);
+    act(() => document.forms[0]!.reset());
+    expect(screen.queryByRole('listitem')).toBeNull();
+  });
 });

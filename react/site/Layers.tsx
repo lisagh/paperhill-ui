@@ -4,7 +4,7 @@ import type { WorldProps } from './World';
 /** What tools/record-layers.mjs writes: where each picture lies in the frame and in the common sheet. */
 type Piece = { at: [number, number, number, number]; sheet: [number, number]; z: number; foot?: [number, number]; car?: number; hang?: [number, number, number] };
 type Plan = { size: [number, number]; pieces: Piece[]; way?: [number, number, number][] };
-type Hour = { back: HTMLImageElement; pieces: HTMLImageElement };
+type Hour = { back: CanvasImageSource; pieces: CanvasImageSource };
 
 const hours = ['morning', 'day', 'sunset', 'night'];
 const picture = async (src: string) => { const image = new Image(); image.src = src; await image.decode(); return image; };
@@ -36,13 +36,13 @@ export function Layers({ name, title, over, gusts, hour, moving, onState, onPlay
       const bends = plan.pieces.map(() => ({ bend: 0, speed: 0 })), swings = Array.from({ length: 6 }, () => ({ bend: 0, speed: 0 }));
       const near = Math.max(...plan.pieces.map((one) => one.z)), far = Math.min(...plan.pieces.map((one) => one.z));
       const gust = { x: 0, y: 0, power: 0, side: 1 };
-      let front = Infinity, time = 0, last = 0, shown = first, look = 0, turned = 0;
+      let front = Infinity, busy = 0, mixed: { at: number; sheet: Hour } | undefined, time = 0, last = 0, shown = first, look = 0, turned = 0;
       const flakes = Array.from({ length: 46 }, () => ({ x: Math.random() * w, y: Math.random() * h, size: (1.5 + Math.random() * 3.5) * unit, fall: 40 + Math.random() * 50, phase: Math.random() * 7 }));
-      const fit = () => { const ratio = Math.min(devicePixelRatio, 2, 1.25 * w / box.clientWidth); box.width = Math.round(box.clientWidth * ratio); box.height = Math.round(box.clientHeight * ratio); };
+      const fit = () => { const ratio = Math.min(devicePixelRatio, 1.6); box.width = Math.round(box.clientWidth * ratio); box.height = Math.round(box.clientHeight * ratio); };
       fit(); new ResizeObserver(() => { if (!signal.aborted) { fit(); draw(); } }).observe(box);
 
       /** Stiff and with little damping, so that paper trembles before it rests. */
-      const spring = (one: { bend: number; speed: number }, push: number, dt: number, stiff: number, damp: number) => { for (let i = 0; i < 2; i++) { one.speed += (push - stiff * one.bend - damp * one.speed) * dt / 2; one.bend += one.speed * dt / 2; } return one.bend; };
+      const spring = (one: { bend: number; speed: number }, push: number, dt: number, stiff: number, damp: number) => { for (let i = 0; i < 4; i++) { one.speed += (push - stiff * one.bend - damp * one.speed) * dt / 4; one.bend += one.speed * dt / 4; } return one.bend; };
       const push = (x: number, y: number, reach: number) => gust.side * gust.power * Math.exp(-((x - gust.x) ** 2 + (y - gust.y) ** 2) / (reach * unit) ** 2) + (front < w * 1.4 ? Math.exp(-(((x - front) / (120 * unit)) ** 2)) : 0);
       const step = (dt: number) => {
         time += dt; front += dt * w * 1.3; gust.power *= Math.exp(-dt * 5); turned += (look - turned) * Math.min(1, dt * 4);
@@ -72,34 +72,47 @@ export function Layers({ name, title, over, gusts, hour, moving, onState, onPlay
         });
         if (!hung) cars();
       };
+      /** Between two hours everything would be drawn twice. Once the sun rests there, the two are mixed for good. */
+      const mix = (a: Hour, b: Hour, k: number): Hour => {
+        const both = (one: CanvasImageSource, two: CanvasImageSource) => {
+          const { naturalWidth, naturalHeight } = one as HTMLImageElement, sheet = document.createElement('canvas'); sheet.width = naturalWidth; sheet.height = naturalHeight;
+          const c = sheet.getContext('2d')!; c.globalAlpha = 1 - k; c.drawImage(one, 0, 0); c.globalCompositeOperation = 'lighter'; c.globalAlpha = k; c.drawImage(two, 0, 0); return sheet;
+        };
+        return { back: both(a.back, b.back), pieces: both(a.pieces, b.pieces) };
+      };
       const draw = () => {
         const from = Math.max(0, Math.min(3, Math.floor(shown))), to = Math.min(3, from + 1), k = shown - from, a = light[from], b = light[to];
         g.setTransform(box.width / w, 0, 0, box.height / h, 0, 0); g.globalAlpha = 1;
-        paint((a ?? b ?? now)); if (a && b && k > 0.01) { g.globalAlpha = k; paint(b); }
+        if (mixed && mixed.at !== shown) mixed = undefined;
+        if (!mixed && a && b && k > 0.01 && shown === wish.current.hour && performance.now() > busy) mixed = { at: shown, sheet: mix(a, b, k) };
+        paint(mixed?.sheet ?? a ?? b ?? now); if (!mixed && a && b && k > 0.01) { g.globalAlpha = k; paint(b); }
         g.globalAlpha = 0.9; g.fillStyle = '#fff'; for (const flake of flakes) { g.beginPath(); g.ellipse(flake.x, flake.y, flake.size, flake.size * (0.5 + 0.5 * Math.abs(Math.sin(time * 2 + flake.phase))), flake.phase, 0, 7); g.fill(); }
       };
       const run = (at: number) => {
         frame = 0; if (signal.aborted || mine !== turn) return;
-        const dt = Math.min(0.04, (at - (last || at)) / 1000), left = wish.current.hour - shown; last = at;
+        // Falling snow needs few pictures. Only what someone does gets them all: that keeps a phone cool.
+        if (last && at - last < (at < busy || shown !== wish.current.hour ? 15 : 40)) { frame = requestAnimationFrame(run); return; }
+        const dt = Math.min(0.06, (at - (last || at)) / 1000), left = wish.current.hour - shown; last = at;
         shown += Math.abs(left) < 0.01 ? left : left * Math.min(1, (dt || 0.016) * 9);
         if (wish.current.moving) step(dt);
         draw();
         if (!document.hidden && (wish.current.moving || shown !== wish.current.hour)) frame = requestAnimationFrame(run); else last = 0;
       };
       const wake = () => { if (!frame && !signal.aborted) frame = requestAnimationFrame(run); };
-      wind.current = { wake, across: () => { front = -w * 0.2; } };
+      wind.current = { wake, across: () => { front = -w * 0.2; stir(); } };
+      const stir = () => { busy = performance.now() + 2500; };
       document.addEventListener('visibilitychange', wake, { signal });
 
       let before: { x: number; y: number; time: number } | null = null;
       const place = over?.current ?? window, where = (event: PointerEvent) => { const b = box.getBoundingClientRect(); return { x: (event.clientX - b.left) / b.width * w, y: (event.clientY - b.top) / b.height * h, time: event.timeStamp }; };
       place.addEventListener('pointermove', (event) => {
-        const spot = where(event as PointerEvent);
+        const spot = where(event as PointerEvent); stir();
         if (before) { const dx = spot.x - before.x, speed = Math.hypot(dx, spot.y - before.y) / unit / Math.max(8, spot.time - before.time); gust.x = spot.x; gust.y = spot.y; gust.side = Math.sign(dx) || gust.side; gust.power = Math.min(1, gust.power + speed * 0.3); look = 0.5 - spot.x / w; }
         before = spot;
       }, { passive: true, signal });
       place.addEventListener('pointerdown', (event) => {
         if ((event.target as Element).closest('.ph-card, header, footer, button, a, input, label')) return;
-        const spot = where(event as PointerEvent); before = spot; Object.assign(gust, { x: spot.x, y: spot.y, power: 2, side: spot.x > w / 2 ? -1 : 1 }); onPlay?.();
+        const spot = where(event as PointerEvent); before = spot; stir(); Object.assign(gust, { x: spot.x, y: spot.y, power: 2, side: spot.x > w / 2 ? -1 : 1 }); onPlay?.();
       }, { signal });
 
       wake(); setReady(true); onState('ready');

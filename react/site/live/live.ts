@@ -83,11 +83,16 @@ async function start() {
   else clock.step(0.01);
   clock.resume();
   tell('ready');
-  if (query.has('standing')) {
-    // Too slow here? Then the film is better.
+  // Too slow here? Fewer pixels first. On the first page the film takes over if that does not help either.
+  const full = Math.min(devicePixelRatio, 2);
+  const sharp = (part: number) => { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: full * part }); dispatchEvent(new Event('resize')); };
+  const rate = () => new Promise<number>((done) => {
     let frames = 0; const from = performance.now();
-    const count = () => { frames += 1; const time = performance.now() - from; if (document.hidden || !moving) return; if (time < 2500) requestAnimationFrame(count); else if (frames / time * 1000 < 24) tell('slow'); };
+    const count = () => { frames += 1; const time = performance.now() - from; if (document.hidden || !moving) done(NaN); else if (time < 1500) requestAnimationFrame(count); else done(frames / time * 1000); };
     requestAnimationFrame(count);
-  }
+  });
+  await new Promise((next) => setTimeout(next, 800));   // the first frames are always slow
+  for (const part of [0.7, 0.5, 0.35].filter((one) => full * one >= 0.5)) { if (!(await rate() < 40)) return; sharp(part); }
+  if (query.has('standing') && await rate() < 15) tell('slow');
 }
 start().catch((error) => { console.error(error); tell('failed'); });

@@ -11,11 +11,8 @@ description: Build React interfaces with Paperhill UI (the package paperhill-ui)
 
 Look at `package.json` first. If `paperhill-ui` is there, go to step 2.
 
-**The package is not on npm yet.** Do not run `npm install paperhill-ui`: a package of that name would be someone else's. Build it from https://github.com/lisagh/paperhill-ui and install from the folder. Ask first where the copy may go:
-
 ```sh
-git clone https://github.com/lisagh/paperhill-ui.git && cd paperhill-ui && npm install && npm run build:react
-cd <the user's app> && npm install <the copy>/react
+npm install paperhill-ui
 ```
 
 ## 2. Load the styles, once, where the app starts

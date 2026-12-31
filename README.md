@@ -9,14 +9,12 @@ Accessible React components made of cut paper. **[See them and try them](https:/
 - **Paper is optional.** Cut edges, layers and grain come from one style sheet. Leave it out and the same components are plain.
 - **Accessibility is part of each component**: labels, errors, keyboard, focus and touch size.
 
-**Status:** an early version, 0.0.1. It is not on npm yet, and names may still change.
+**Status:** an early version, 0.1.0. Names may still change before 1.0.
 
 ## Use it
 
 ```sh
-git clone https://github.com/lisagh/paperhill-ui.git
-cd paperhill-ui && npm install && npm run build:react
-cd ../your-app && npm install ../paperhill-ui/react
+npm install paperhill-ui
 ```
 
 ```tsx

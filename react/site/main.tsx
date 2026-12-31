@@ -191,9 +191,8 @@ function Start() {
     <div className="stack narrow">
       <Card title="Get started" headingLevel={1} layers={2}>
         <p className="lead">For React 18 and 19, on the web. It needs nothing else.</p>
-        <Notice tone="warning" title="Not on npm yet">For now, build it from a copy of the repository.</Notice>
       </Card>
-      <Card title="1. Build and install"><Code label="Commands to install">{'git clone https://github.com/lisagh/paperhill-ui.git\ncd paperhill-ui && npm install && npm run build:react\ncd ../your-app && npm install ../paperhill-ui/react'}</Code></Card>
+      <Card title="1. Install"><Code label="Command to install">npm install paperhill-ui</Code></Card>
       <Card title="2. Put it around your app"><Code label="Code to set it up">{`import 'paperhill-ui/styles.css';\nimport 'paperhill-ui/paper.css';   // leave this out for the plain look\nimport { ThemeProvider, palettes } from 'paperhill-ui/theme';\n\n<ThemeProvider theme={palettes.autumn} className="ph-paper">\n  <App />\n</ThemeProvider>`}</Code></Card>
       <Card title="3. Let your AI assistant do the rest">
         <p>The package has a skill, a file that tells an assistant how to use the library. For Claude Code, add it as a plugin:</p>

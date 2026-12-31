@@ -1,7 +1,7 @@
 {
   "name": "paperhill-ui",
   "displayName": "Paperhill UI",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Teaches Claude to install Paperhill UI, choose its components, colors and paper scenes, and keep the result accessible.",
   "author": { "name": "Lisha Chen" },
   "license": "MIT",

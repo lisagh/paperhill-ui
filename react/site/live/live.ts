@@ -30,13 +30,7 @@ async function start() {
   const H = (window as any).__paperWorld, clock = (window as any).__papercraft, { THREE, camera, view } = H;
   const canvas: HTMLCanvasElement = H.renderer.domElement;
 
-  if (query.has('light')) H.scene.traverse((one: any) => { if (one.isLight && one.shadow?.mapSize.x > 2048) { one.shadow.mapSize.set(2048, 2048); one.shadow.map?.dispose(); one.shadow.map = null; } });
 
-  if (query.has('light')) {
-    // The shadows are half of the work, and nobody sees that they are drawn at every third frame only.
-    H.renderer.shadowMap.autoUpdate = false; let turn = 0;
-    H.onStep(() => { if (turn++ % 3 === 0) H.renderer.shadowMap.needsUpdate = true; });
-  }
   canvas.addEventListener('webglcontextlost', () => tell('failed'));
 
   /* The wind. Each piece of paper is a spring that a gust pushes and that swings back. */
@@ -86,7 +80,6 @@ async function start() {
     else { aim(order.gust.x, order.gust.y); gust.power = 2.2; }
   });
 
-  if (query.has('light')) { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: Math.min(devicePixelRatio, 1.5) }); dispatchEvent(new Event('resize')); }
   setOpen(true);
   // It takes the place of a film in which everything stands already.
   if (query.has('standing')) for (let i = 0; i < 16; i++) { clock.step(0.5, 60); await new Promise((next) => setTimeout(next)); }
@@ -94,7 +87,7 @@ async function start() {
   clock.resume();
   tell('ready');
   // Too slow here? Fewer pixels first. On the first page the film takes over if that does not help either.
-  const full = Math.min(devicePixelRatio, query.has('light') ? 1.5 : 2);
+  const full = Math.min(devicePixelRatio, 2);
   const sharp = (part: number) => { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: full * part }); dispatchEvent(new Event('resize')); };
   const rate = () => new Promise<number>((done) => {
     let frames = 0; const from = performance.now();
@@ -103,6 +96,6 @@ async function start() {
   });
   await new Promise((next) => setTimeout(next, 800));   // the first frames are always slow
   for (const part of [0.7, 0.5, 0.35].filter((one) => full * one >= 0.5)) { if (!(await rate() < 40)) return; sharp(part); }
-  if (query.has('standing') && !query.has('asked')) { const speed = await rate(); if (speed < (query.has('light') ? 6 : 15)) tell('slow', Math.round(speed)); }
+  if (query.has('standing') && !query.has('asked')) { const speed = await rate(); if (speed < 15) tell('slow', Math.round(speed)); }
 }
 start().catch((error) => { console.error(error); tell('failed'); });

@@ -13,6 +13,7 @@ import { Scene, sceneNames, type SceneName } from '../src/Scene';
 import { movesAtFirst, showScene } from './scene';
 import { Story, type Part } from './story';
 import shopCode from './templates/shop/Shop.tsx?raw';
+import { Layers } from './Layers';
 import { Sky, World } from './World';
 import { importsFor, specs, startValues, type Control, type Spec, type Value } from './specs';
 
@@ -149,6 +150,9 @@ function OwnScene() {
   );
 }
 
+/** Phones and tablets put flat pictures on top of each other (Layers.tsx). Drawing in 3D takes more memory than they give a page. */
+const touch = matchMedia('(pointer: coarse)').matches;
+
 /** A scene that answers, with its picture until it is ready. */
 function Live({ name, moving }: { name: SceneName; moving: boolean }) {
   const [state, setState] = useState<'loading' | 'ready' | 'failed' | 'slow'>('loading'), [hour, setHour] = useState(1), [gusts, setGusts] = useState(0);
@@ -175,7 +179,7 @@ function Scenes({ first }: { first: SceneName }) {
         <Card title="Try it" className="stage">{live === 'live' ? <Live key={`${name} ${run}`} name={name} moving={moving} /> : <Scene key={`${name} ${run}`} name={name} color={color} files="./scenes" shape="wide" moving={moving} label={about[name]} className="preview" />}</Card>
         <Card title="Change it" className="knobs">
           <Select label="Scene" options={sceneNames.map((value) => ({ value: value as string, label: about[value] }))} value={name} onChange={(value) => setName(value as SceneName)} />
-          <SegmentedControl label="Show it as" help={live === 'live' ? 'Pull the sun across the sky. Move the pointer to make wind, and click for a gust.' : 'Live 3D is drawn by your own computer.'} options={[{ value: 'film', label: 'Film' }, { value: 'live', label: 'Live 3D' }]} value={live} onChange={setLive} />
+          {!touch && <SegmentedControl label="Show it as" help={live === 'live' ? 'Pull the sun across the sky. Move the pointer to make wind, and click for a gust.' : 'Live 3D is drawn by your own computer.'} options={[{ value: 'film', label: 'Film' }, { value: 'live', label: 'Live 3D' }]} value={live} onChange={setLive} />}
           {live === 'film' && <SegmentedControl label="Colors" options={[{ value: 'original', label: 'Original' }, { value: 'own', label: 'Your own' }]} value={own} onChange={setOwn} />}
           {live === 'film' && color && <ColorField value={picked} onChange={setPicked} />}
           <Switch label="Moving" on={moving} onChange={setMoving} />
@@ -339,9 +343,8 @@ const note = 'paperhill-building-2', keep = (value?: string) => { try { if (valu
 const failedBefore = () => { try { return sessionStorage.getItem(note) !== null; } catch { return false; } };
 const reloaded = failedBefore();
 /** It starts by itself. Otherwise there is a button for it. */
-const canPlay = movesAtFirst && !reloaded && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) >= 4;
-const touch = matchMedia('(pointer: coarse)').matches;
-const still = document.getElementById('still')!;
+const canPlay = movesAtFirst && (touch || !reloaded) && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) >= 4;
+const still = document.getElementById('still')!, Stage = touch ? Layers : World;
 
 function App() {
   const [[page = '', name = 'Button'], setPath] = useState(read);
@@ -398,7 +401,7 @@ function App() {
   </>} />;
   return (
     <div className={rises ? 'rises' : undefined}>
-    {home && (world === 'loading' || world === 'ready') && createPortal(<div className={playing ? undefined : 'waits'}><World name="mountain" title="Paper mountains" standing asked={asked} hour={hour} moving={look.moving && part === 'blue'} gusts={gusts} onState={onWorld} onPlay={onPlay} /></div>, still)}
+    {home && (world === 'loading' || world === 'ready') && createPortal(<div className={playing ? undefined : 'waits'}><Stage name="mountain" title="Paper mountains" standing asked={asked} hour={hour} moving={look.moving && part === 'blue'} gusts={gusts} onState={onWorld} onPlay={onPlay} /></div>, still)}
     <ThemeProvider theme={shown} className={look.paper ? 'ph-paper' : undefined}>
       <a className="skip" href="#main" onClick={(event) => { event.preventDefault(); main.current?.focus(); }}>Skip to the content</a>
       <header className={walking ? 'site-top stays' : 'site-top'}>

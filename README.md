@@ -73,7 +73,7 @@ For a world of your own, give [this guide](docs/your-own-scene.md) to an AI assi
 
 The films go round without an end, so give people a switch that sets `moving` to `false` (WCAG 2.2.2). To fold a scene open again, change its `key`.
 
-The scenes are drawn in `paper-demo/` and filmed with `tools/record-scene.mjs`.
+The scenes are drawn in `paper-demo/` and filmed with `tools/record-scene.mjs`. `tools/record-layers.mjs` cuts the first one into flat layers, which phones play with instead of the 3D scene.
 
 ## For AI assistants
 

@@ -4,7 +4,7 @@ import type { SceneName } from '../src/Scene';
 import type { Order, State } from './live/live';
 
 export type Play = { hour: number; moving: boolean };
-type WorldProps = Play & {
+export type WorldProps = Play & {
   name: SceneName; title: string;
   /** The film shows the same scene, so it starts with everything standing. */
   standing?: boolean;
@@ -18,9 +18,6 @@ type WorldProps = Play & {
   /** The visitor blew at the scene. */
   onPlay?: () => void;
 };
-
-/** A phone has little memory for pictures: they are printed smaller there. */
-const light = matchMedia('(pointer: coarse)').matches ? '&light&res=0.45' : '';
 
 /** The scene, drawn by the visitor's own computer (live/live.ts). */
 export function World({ name, title, standing, asked, over, gusts, hour, moving, onState, onPlay }: WorldProps) {
@@ -52,7 +49,7 @@ export function World({ name, title, standing, asked, over, gusts, hour, moving,
     place.addEventListener('pointermove', stir, { passive: true }); place.addEventListener('pointerdown', blow);
     return () => { place.removeEventListener('pointermove', stir); place.removeEventListener('pointerdown', blow); };
   }, [ready, moving, over, onPlay]);
-  return <iframe ref={frame} src={`./live/index.html?scene=${name}${standing ? '&standing' : ''}${asked ? '&asked' : ''}${light}`} title={title} tabIndex={-1} className={ready ? 'world ready' : 'world'} />;
+  return <iframe ref={frame} src={`./live/index.html?scene=${name}${standing ? '&standing' : ''}${asked ? '&asked' : ''}`} title={title} tabIndex={-1} className={ready ? 'world ready' : 'world'} />;
 }
 
 const hours = ['Morning', 'Day', 'Sunset', 'Night'];

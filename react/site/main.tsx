@@ -192,13 +192,13 @@ function Start() {
       <Card title="Get started" headingLevel={1} layers={2}>
         <p className="lead">For React 18 and 19, on the web. It needs nothing else.</p>
       </Card>
-      <Card title="1. Install"><Code label="Command to install">npm install paperhill-ui</Code></Card>
-      <Card title="2. Put it around your app"><Code label="Code to set it up">{`import 'paperhill-ui/styles.css';\nimport 'paperhill-ui/paper.css';   // leave this out for the plain look\nimport { ThemeProvider, palettes } from 'paperhill-ui/theme';\n\n<ThemeProvider theme={palettes.autumn} className="ph-paper">\n  <App />\n</ThemeProvider>`}</Code></Card>
-      <Card title="3. Let your AI assistant do the rest">
-        <p>The package has a skill, a file that tells an assistant how to use the library. For Claude Code, add it as a plugin:</p>
+      <Card title="1. Let your AI assistant set it up">
+        <p>A skill, a file that tells an assistant how to use the library, does the steps below for you. For Claude Code, add it as a plugin:</p>
         <Code label="Commands to add the skill">{'claude plugin marketplace add lisagh/paperhill-ui\nclaude plugin install paperhill-ui@paperhill'}</Code>
         <p>Then ask, for example: “Make a sign-up form with Paperhill UI. Our color is #2c5f4a.”</p>
       </Card>
+      <Card title="2. Or install it yourself"><Code label="Command to install">npm install paperhill-ui</Code></Card>
+      <Card title="3. Put it around your app"><Code label="Code to set it up">{`import 'paperhill-ui/styles.css';\nimport 'paperhill-ui/paper.css';   // leave this out for the plain look\nimport { ThemeProvider, palettes } from 'paperhill-ui/theme';\n\n<ThemeProvider theme={palettes.autumn} className="ph-paper">\n  <App />\n</ThemeProvider>`}</Code></Card>
       <Card title="What is tested">
         <p>Every component is tested automatically against the WCAG 2.2 A and AA rules that a program can check, and used with a keyboard and a mouse in Chromium, Firefox and WebKit, the engine of Safari.</p>
         <p>Not tried yet: screen readers and Android.</p>

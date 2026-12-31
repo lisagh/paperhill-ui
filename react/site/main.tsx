@@ -193,11 +193,11 @@ function Start() {
         <p className="lead">For React 18 and 19, on the web. It needs nothing else.</p>
         <Notice tone="warning" title="Not on npm yet">For now, build it from a copy of the repository.</Notice>
       </Card>
-      <Card title="1. Build and install"><Code label="Commands to install">{'cd paperhill-ui && npm install && npm run build:react\ncd ../your-app && npm install ../paperhill-ui/react'}</Code></Card>
+      <Card title="1. Build and install"><Code label="Commands to install">{'git clone https://github.com/lisagh/paperhill-ui.git\ncd paperhill-ui && npm install && npm run build:react\ncd ../your-app && npm install ../paperhill-ui/react'}</Code></Card>
       <Card title="2. Put it around your app"><Code label="Code to set it up">{`import 'paperhill-ui/styles.css';\nimport 'paperhill-ui/paper.css';   // leave this out for the plain look\nimport { ThemeProvider, palettes } from 'paperhill-ui/theme';\n\n<ThemeProvider theme={palettes.autumn} className="ph-paper">\n  <App />\n</ThemeProvider>`}</Code></Card>
       <Card title="3. Let your AI assistant do the rest">
-        <p>The package has a skill, a file that tells an assistant how to use the library. For Claude Code, copy it into your project:</p>
-        <Code label="Command to add the skill">{'mkdir -p .claude/skills && cp -R node_modules/paperhill-ui/skills/paperhill-ui .claude/skills/'}</Code>
+        <p>The package has a skill, a file that tells an assistant how to use the library. For Claude Code, add it as a plugin:</p>
+        <Code label="Commands to add the skill">{'claude plugin marketplace add lisagh/paperhill-ui\nclaude plugin install paperhill-ui@paperhill'}</Code>
         <p>Then ask, for example: “Make a sign-up form with Paperhill UI. Our color is #2c5f4a.”</p>
       </Card>
       <Card title="What is tested">
@@ -254,7 +254,7 @@ function App() {
       <div className="page">
         <main id="main" ref={main} tabIndex={-1}>{body}</main>
         <footer><Card title="About" layers={0}>
-          <p>MIT license. Made by Lisha Chen. Inspired by <Link href="https://github.com/xikhar/papercraft">papercraft</Link> by xikhar, which also draws the paper scenes (MIT). Drawn with <Link href="https://threejs.org">three.js</Link> (MIT). Set in <Link href="https://github.com/jpt/barlow">Barlow</Link> (SIL Open Font License). <Link href="./licenses.txt">All licenses</Link></p>
+          <p>MIT license. Made by Lisha Chen. <Link href="https://github.com/lisagh/paperhill-ui">Code on GitHub</Link>. Inspired by <Link href="https://github.com/xikhar/papercraft">papercraft</Link> by xikhar, which also draws the paper scenes (MIT). Drawn with <Link href="https://threejs.org">three.js</Link> (MIT). Set in <Link href="https://github.com/jpt/barlow">Barlow</Link> (SIL Open Font License). <Link href="./licenses.txt">All licenses</Link></p>
         </Card></footer>
       </div>
     </ThemeProvider>

@@ -11,11 +11,11 @@ description: Build React interfaces with Paperhill UI (the package paperhill-ui)
 
 Look at `package.json` first. If `paperhill-ui` is there, go to step 2.
 
-**The package is not on npm yet.** Do not run `npm install paperhill-ui`: a package of that name would be someone else's. Ask the user where their copy of the repository is, then build it and install from the folder:
+**The package is not on npm yet.** Do not run `npm install paperhill-ui`: a package of that name would be someone else's. Build it from https://github.com/lisagh/paperhill-ui and install from the folder. Ask first where the copy may go:
 
 ```sh
-cd <repository> && npm install && npm run build:react
-cd <the user's app> && npm install <repository>/react
+git clone https://github.com/lisagh/paperhill-ui.git && cd paperhill-ui && npm install && npm run build:react
+cd <the user's app> && npm install <the copy>/react
 ```
 
 ## 2. Load the styles, once, where the app starts
@@ -61,7 +61,13 @@ import { Scene } from 'paperhill-ui/scene';
 <Scene name="forest" style={{ position: 'fixed', inset: 0, zIndex: -1 }} />
 ```
 
-- Copy the scene's seven files from `<repository>/react/site/public/scenes/<name>-*` to `public/scenes`. They are not in the package.
+- The films are not in the package. Save the scene's seven files (6 to 11 MB) in `public/scenes`; tell the user the size first:
+
+```sh
+mkdir -p public/scenes && cd public/scenes
+for part in wide-1440.webp wide-2560.webp wide-open.mp4 wide-loop.mp4 tall-1080.webp tall-open.mp4 tall-loop.mp4; do curl -fO "https://lisagh.github.io/paperhill-ui/scenes/camp-$part"; done
+```
+
 - Give it a height. If the box is not shaped like the screen, set `shape="wide"` or `shape="tall"`.
 - Text on top needs a solid card or a checked contrast. Add a switch that sets `moving={false}`: the film never ends by itself.
 

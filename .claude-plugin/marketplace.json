@@ -1,0 +1,12 @@
+{
+  "name": "paperhill",
+  "description": "Paperhill UI: accessible React components made of cut paper.",
+  "owner": { "name": "Lisha Chen" },
+  "plugins": [
+    {
+      "name": "paperhill-ui",
+      "source": "./react/skills",
+      "description": "Teaches Claude to install Paperhill UI, choose its components, colors and paper scenes, and keep the result accessible."
+    }
+  ]
+}

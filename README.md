@@ -1,6 +1,6 @@
 # Paperhill UI
 
-Accessible React components made of cut paper.
+Accessible React components made of cut paper. **[See them and try them](https://lisagh.github.io/paperhill-ui/)**
 
 ![The Paperhill UI website: a small paper village behind a paper card with two buttons](docs/village.webp)
 
@@ -59,7 +59,7 @@ import { Scene } from 'paperhill-ui/scene';
 
 ![Forest stream, lighthouse coast, lavender fields and a moonlit camp, all made of paper](docs/scenes.webp)
 
-A scene is a picture and two short films, so it costs the browser very little. Its seven files are not in the package. Copy those of the scene you want from `react/site/public/scenes` to `public/scenes` in your project, or name another folder with `files`. A phone loads 2 to 3 MB and a computer 4 to 8 MB.
+A scene is a picture and two short films, so it costs the browser very little. Its seven files are not in the package. Save those of the scene you want from [the Scenes page](https://lisagh.github.io/paperhill-ui/#/scenes) in `public/scenes` in your project, or name another folder with `files`. A phone loads 2 to 3 MB and a computer 4 to 8 MB.
 
 | Prop | Use |
 |---|---|
@@ -75,7 +75,14 @@ The scenes are drawn in `paper-demo/` and filmed with `tools/record-scene.mjs`.
 
 ## For AI assistants
 
-`react/skills/paperhill-ui/SKILL.md` tells an assistant how to install the library, choose a component and a color, and what to avoid. In Claude Code, copy that folder to `.claude/skills/` in your project. It is also inside the package.
+`react/skills/paperhill-ui/SKILL.md` tells an assistant how to install the library, choose a component and a color, and what to avoid. In Claude Code, add it as a plugin:
+
+```sh
+claude plugin marketplace add lisagh/paperhill-ui
+claude plugin install paperhill-ui@paperhill
+```
+
+Other assistants can read the same file. It is also inside the package.
 
 ## Components
 

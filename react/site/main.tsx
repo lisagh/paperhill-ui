@@ -324,8 +324,14 @@ const go = (path: string) => { location.hash = path; };
 const read = () => location.hash.replace(/^#/, '').split('/').filter(Boolean);
 const pages = [['', 'Home'], ['components', 'Components'], ['templates', 'Templates'], ['colors', 'Colors'], ['scenes', 'Scenes'], ['start', 'Start']] as const;
 
-/** A computer with a mouse gets the scene that answers. Others, and people who asked for less motion or data, keep the film. */
-const canPlay = movesAtFirst && matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1000px)').matches && (navigator.hardwareConcurrency || 8) >= 4;
+/**
+ * The first scene answers, on phones too. People who asked for less motion or data keep the film, and so do slow machines.
+ * A phone that runs out of memory loads the page again: the note it left behind says to try no more.
+ */
+const note = 'paperhill-building', keep = (value?: string) => { try { if (value) sessionStorage.setItem(note, value); else sessionStorage.removeItem(note); } catch { /* no storage: nothing to note */ } };
+const failedBefore = () => { try { return sessionStorage.getItem(note) !== null; } catch { return false; } };
+const canPlay = movesAtFirst && (navigator.hardwareConcurrency || 8) >= 4 && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) >= 4 && !failedBefore();
+const touch = matchMedia('(pointer: coarse)').matches;
 const still = document.getElementById('still')!;
 
 function App() {
@@ -358,15 +364,16 @@ function App() {
   const [rises, setRises] = useState(() => movesAtFirst && page === ''), home = page === '' && walking;
   useEffect(() => { const timer = setTimeout(() => setRises(false), 3200); return () => clearTimeout(timer); }, []);   // only once
   // A gust as soon as it answers, so that one sees that it does.
-  const onWorld = useCallback((state: string) => { setWorld(state === 'ready' ? 'ready' : 'off'); if (state === 'ready') setTimeout(() => setGusts((now) => now + 1), 700); }, []);
-  useEffect(() => { if (world === 'wait' && home && look.moving) { const timer = setTimeout(() => setWorld('loading'), 1000); return () => clearTimeout(timer); } }, [world, home, look.moving]);
+  const onWorld = useCallback((state: string) => { setWorld(state === 'ready' ? 'ready' : 'off'); setTimeout(keep, state === 'ready' ? 5000 : 0); if (state === 'ready') setTimeout(() => setGusts((now) => now + 1), 700); }, []);
+  useEffect(() => { if (world === 'wait' && home && look.moving) { const timer = setTimeout(() => { keep('yes'); setWorld('loading'); }, 300); return () => clearTimeout(timer); } }, [world, home, look.moving]);
   useEffect(() => { if (!home) { setWorld((now) => (now === 'off' ? now : 'wait')); setFolded(false); } }, [home]);
+  useEffect(() => { const left = () => keep(); addEventListener('pagehide', left); return () => removeEventListener('pagehide', left); }, []);   // leaving is not failing
   const playing = home && world === 'ready' && part === 'blue';
   useEffect(() => showScene(scene, look.moving && page === '' && !playing), [scene, look.moving, page, playing]);
 
-  const body: ReactNode = page === 'components' ? <Components name={name} /> : page === 'colors' ? <Colors look={look} change={change} theme={theme} /> : page === 'scenes' ? <Scenes first={scene ?? 'mountain'} /> : page === 'templates' ? <Templates /> : page === 'start' ? <Start /> : <Home look={look} theme={theme} onPart={setPart} sky={playing && <>
-    <Sky hour={hour} onHour={setHour} onGust={() => setGusts((now) => now + 1)} />
-    <div className="side-buttons"><Button variant="secondary" onClick={() => setFolded(!folded)}>{folded ? 'Bring the card back' : 'Just the scene'}</Button></div>
+  const body: ReactNode = page === 'components' ? <Components name={name} /> : page === 'colors' ? <Colors look={look} change={change} theme={theme} /> : page === 'scenes' ? <Scenes first={scene ?? 'mountain'} /> : page === 'templates' ? <Templates /> : page === 'start' ? <Start /> : <Home look={look} theme={theme} onPart={setPart} sky={<>
+    {playing && <Sky hour={hour} onHour={setHour} onGust={() => setGusts((now) => now + 1)}><Button variant="secondary" onClick={() => setFolded(!folded)}>{folded ? 'Bring the card back' : 'Just the scene'}</Button></Sky>}
+    {part === 'blue' && (world === 'loading' || playing) && <p key={world} className={playing ? 'hint goes' : 'hint'}>{!playing ? 'Getting the scene ready to play' : touch ? 'Tap or swipe the trees. Pull the sun.' : 'Move over the trees. Click for a gust. Pull the sun.'}</p>}
   </>} />;
   return (
     <div className={`${rises ? 'rises' : ''} ${folded && playing ? 'folded' : ''}`}>

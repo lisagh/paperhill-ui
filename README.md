@@ -108,7 +108,8 @@ Every control follows the same rules: a visible `label`, `help` or `error` text 
 | Keyboard and mouse on the controls that open, move or choose | Chromium, Firefox and WebKit |
 | Safari on iPhone | A short look in the iOS simulator: menu, dialog and list |
 | Android | **Not yet** |
-| Screen readers | **Not yet** |
+| VoiceOver on a Mac, by an automatic test: what it says about 9 components | WebKit. [What was heard](ACCESSIBILITY.md#what-is-checked) |
+| Screen readers, used by a person; NVDA, JAWS, TalkBack | **Not yet** |
 
 ## Work on it
 

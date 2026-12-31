@@ -45,10 +45,11 @@ Read on 2026-12-30. The code here is new; the ideas are theirs.
 - The React version has its own tests for the same rules, and the keys that come from the browser (radio buttons, sliders, Escape in a dialog) were tried in Chromium, Firefox and WebKit (Safari's engine). Safari does not focus a button that is clicked, so the components do it: otherwise a closed dialog could not give the focus back.
 - The paper demo page was checked with axe in Chromium on all four backgrounds, and the React demo with all six themes. Every page of the website was checked with axe in Chromium, Firefox and WebKit, 1280 and 360 pixels wide.
 - Text contrast in the paper style was computed against the lightest and darkest grain, not only the average color. Disabled text was left out.
+- VoiceOver on macOS 15 read nine components in WebKit on 2026-12-31: Button, TextField, Checkbox, Tabs, Menu, Dialog, Combobox, DatePicker and Toast. The test (`tools/voiceover`, started by hand on GitHub) keeps what was said, such as "Care selected tab, 2 of 3" and "Delete this order? web alert dialog". When the menu opened, it said that one is in a menu; the names of the actions were heard with the arrow keys.
 
 ## What is not
 
-- No screen reader has been used: not VoiceOver, NVDA, JAWS or TalkBack. Automatic checks find only part of the problems.
+- No person has used the components with a screen reader. The VoiceOver test covers nine of them on a Mac. NVDA, JAWS, TalkBack and VoiceOver on an iPhone have not been tried. Automatic checks find only part of the problems.
 - The React version was only looked at briefly in Safari on an iPhone (simulator), and not on Android. The React Native version was not tried in Safari or Firefox.
 - iOS and Android have not been opened. There the components use React Native's own accessibility properties, and nobody has tried them.
 - Right-to-left languages: the arrow keys are not mirrored. The built-in words, such as "Close", are English only.

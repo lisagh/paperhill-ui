@@ -9,6 +9,7 @@ import { Hills } from '../paper';
 import { Gallery } from '../demo/gallery';
 import { Scene, sceneNames, type SceneName } from '../src/Scene';
 import { movesAtFirst, showScene } from './scene';
+import { Story, type Part } from './story';
 import { importsFor, specs, startValues, type Control, type Spec, type Value } from './specs';
 
 /* ---- The look: chosen once, used on every page ---- */
@@ -77,23 +78,34 @@ function ColorField({ value, onChange }: { value: string; onChange: (value: stri
 /* ---- Pages ---- */
 const buttonColors: ButtonColor[] = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'gray'];
 
-function Home({ scene }: { scene: boolean }) {
+function Everything() {
   return (
-    <>
-      <div className={scene ? 'hero over-scene' : 'hero'}>
-        <Card title="Interfaces made of cut paper" headingLevel={1} layers={2}>
-          {!scene && <Hills />}
-          <p className="lead">47 accessible React components, in your colors.</p>
-          <div className="row"><Button onClick={() => go('/components/Button')}>Try the components</Button><Button variant="secondary" onClick={() => go('/start')}>Get started</Button></div>
-        </Card>
-      </div>
+    <Card title={`All ${specs.length} components`} className="everything">
+      {groups.map((group) => <div key={group}><h3>{group}</h3><p>{specs.filter((one) => one.group === group).map((one) => <Link key={one.name} href={`#/components/${one.name}`}>{one.name}</Link>)}</p></div>)}
+    </Card>
+  );
+}
+
+function Home({ look, theme, onPart }: { look: Look; theme: Theme; onPart: (part: Part) => void }) {
+  const scenic = look.paper && look.theme !== 'own';
+  const first = (
+    <Card title="React components made of cut paper" headingLevel={1} layers={2}>
+      {!scenic && look.paper && <Hills />}
+      <p className="lead">{specs.length} accessible components and six moving scenes, for your own site. Free and open source.</p>
+      <Code label="Command to install">npm install paperhill-ui</Code>
+      <div className="row"><Button onClick={() => go('/components/Button')}>Try the components</Button><Button variant="secondary" onClick={() => toPart('autumn')}>See them at work</Button></div>
+    </Card>
+  );
+  return (
+    <Story scenic={scenic} theme={theme} paper={look.paper} onPart={onPart} onStart={() => go('/start')} first={first}>
+      <Everything />
       <Card title="Eight button colors">
         <p>Strong or soft, the same in every theme.</p>
         <div className="row colors">{buttonColors.map((color) => <Button key={color} color={color}>{color}</Button>)}</div>
         <div className="row colors">{buttonColors.map((color) => <Button key={color} color={color} variant="secondary">{color}</Button>)}</div>
       </Card>
       <Gallery />
-    </>
+    </Story>
   );
 }
 
@@ -219,6 +231,8 @@ function Start() {
 }
 
 /* ---- The frame ---- */
+/** On the first page, a theme is a place to go to. */
+const toPart = (part: Part) => { const place = document.querySelector<HTMLElement>(`[data-part='${part}']`); place?.scrollIntoView(); };
 const go = (path: string) => { location.hash = path; };
 const read = () => location.hash.replace(/^#/, '').split('/').filter(Boolean);
 const pages = [['', 'Home'], ['components', 'Components'], ['colors', 'Colors'], ['scenes', 'Scenes'], ['start', 'Start']] as const;
@@ -228,8 +242,11 @@ function App() {
   const [look, setLook] = useState<Look>({ theme: 'blue', color: '#2c5f4a', dark: false, paper: true, moving: movesAtFirst });
   const change = (part: Partial<Look>) => setLook((now) => ({ ...now, ...part }));
   const main = useRef<HTMLElement>(null), first = useRef(true);
+  const [part, setPart] = useState<Part>('blue');
   const theme = useMemo(() => (look.theme === 'own' ? createTheme(look.color, { mode: look.dark ? 'dark' : 'light' }) : palettes[look.theme]), [look]);
-  const scene = (look.paper && scenes[look.theme]) || null;
+  const walking = page === '' && look.paper && look.theme !== 'own', now: Look['theme'] = walking ? part : look.theme;
+  const shown = walking ? palettes[part] : theme;
+  const scene = (look.paper && scenes[now]) || null;
 
   useEffect(() => { const listen = () => setPath(read()); addEventListener('hashchange', listen); return () => removeEventListener('hashchange', listen); }, []);
   useEffect(() => {
@@ -241,33 +258,36 @@ function App() {
   }, [page, name]);
   useEffect(() => {
     const root = document.documentElement;
-    root.style.background = look.theme === 'own' || !look.paper ? theme.surface : looks[look.theme].back;
-    root.style.colorScheme = look.theme === 'night' || (look.theme === 'own' && look.dark) ? 'dark' : 'light';
-  }, [look, theme]);
+    root.style.background = now === 'own' || !look.paper ? theme.surface : looks[now].back;
+    root.style.colorScheme = now === 'night' || (look.theme === 'own' && look.dark) ? 'dark' : 'light';
+  }, [look, theme, now]);
   // It moves on the first page only: the other pages are for reading.
   useEffect(() => showScene(scene, look.moving && page === ''), [scene, look.moving, page]);
 
-  const body: ReactNode = page === 'components' ? <Components name={name} /> : page === 'colors' ? <Colors look={look} change={change} theme={theme} /> : page === 'scenes' ? <Scenes first={scene ?? 'mountain'} /> : page === 'start' ? <Start /> : <Home scene={!!scene} />;
+  const body: ReactNode = page === 'components' ? <Components name={name} /> : page === 'colors' ? <Colors look={look} change={change} theme={theme} /> : page === 'scenes' ? <Scenes first={scene ?? 'mountain'} /> : page === 'start' ? <Start /> : <Home look={look} theme={theme} onPart={setPart} />;
   return (
-    <ThemeProvider theme={theme} className={look.paper ? 'ph-paper' : undefined}>
+    <>
+    <ThemeProvider theme={shown} className={look.paper ? 'ph-paper' : undefined}>
       <a className="skip" href="#main" onClick={(event) => { event.preventDefault(); main.current?.focus(); }}>Skip to the content</a>
-      <header className="site-top">
+      <header className={walking ? 'site-top stays' : 'site-top'}>
         <i className="ph-cut strip" aria-hidden="true" />
         <a className="brand" href="#/"><Logo />Paperhill UI</a>
         <nav aria-label="Site">{pages.map(([key, label]) => <a key={key} href={`#/${key}`} aria-current={key === page ? 'page' : undefined}>{label}</a>)}</nav>
         <Popover label="Theme" title="Theme">
-          <RadioGroup label="Colors" options={[...(Object.keys(looks) as Ready[]).map((key) => ({ value: key as string, label: looks[key].name })), { value: 'own', label: 'Your own' }]} value={look.theme} onChange={(value) => change({ theme: value as Look['theme'] })} />
+          <RadioGroup label="Colors" options={[...(Object.keys(looks) as Ready[]).map((key) => ({ value: key as string, label: looks[key].name })), { value: 'own', label: 'Your own' }]} value={now} onChange={(value) => { change({ theme: value as Look['theme'] }); if (walking && value !== 'own') { setPart(value as Part); toPart(value as Part); } }} />
           <Switch label="Paper style" on={look.paper} onChange={(paper) => change({ paper })} />
           {scene && <Switch label="Moving background" on={look.moving} onChange={(moving) => change({ moving })} />}
         </Popover>
       </header>
-      <div className="page">
-        <main id="main" ref={main} tabIndex={-1}>{body}</main>
-        <footer><Card title="About" layers={0}>
-          <p>MIT license. Made by Lisha Chen. <Link href="https://github.com/lisagh/paperhill-ui">Code on GitHub</Link>. Inspired by <Link href="https://github.com/xikhar/papercraft">papercraft</Link> by xikhar, which also draws the paper scenes (MIT). Drawn with <Link href="https://threejs.org">three.js</Link> (MIT). Set in <Link href="https://github.com/jpt/barlow">Barlow</Link> (SIL Open Font License). <Link href="./licenses.txt">All licenses</Link></p>
-        </Card></footer>
-      </div>
     </ThemeProvider>
+      {/* On the first page every part brings its own theme. Not inside another one, or it would take over its paper colors. */}
+      <div className="page">
+        <main id="main" ref={main} tabIndex={-1}>{page in { components: 1, colors: 1, scenes: 1, start: 1 } ? <ThemeProvider theme={theme} className={look.paper ? 'ph-paper' : undefined}>{body}</ThemeProvider> : body}</main>
+        <ThemeProvider theme={shown} className={look.paper ? 'ph-paper' : undefined}><footer><Card title="About" layers={0}>
+          <p>MIT license. Made by Lisha Chen. <Link href="https://github.com/lisagh/paperhill-ui">Code on GitHub</Link>. Inspired by <Link href="https://github.com/xikhar/papercraft">papercraft</Link> by xikhar, which also draws the paper scenes (MIT). Drawn with <Link href="https://threejs.org">three.js</Link> (MIT). Set in <Link href="https://github.com/jpt/barlow">Barlow</Link> (SIL Open Font License). <Link href="./licenses.txt">All licenses</Link></p>
+        </Card></footer></ThemeProvider>
+      </div>
+    </>
   );
 }
 

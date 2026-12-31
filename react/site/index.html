@@ -17,15 +17,18 @@
       /* Here and not in site.css, so that the picture is there before anything else has loaded. */
       html.scene { background: #dbe6f1; }
       #still { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: 0; pointer-events: none; object-position: 50% 45%; }
+      #still > div { position: absolute; inset: 0; object-position: inherit; transition: opacity .6s; }
+      #still > .waiting { opacity: 0; }
+      @media (prefers-reduced-motion: reduce) { #still > div { transition: none; } }
       #still img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: inherit; }
       html:not(.scene) #still { display: none; }
     </style>
   </head>
   <body>
-    <div id="still" aria-hidden="true" data-scene="mountain"><picture>
+    <div id="still" aria-hidden="true" data-scene="mountain"><div><picture>
       <source media="(max-aspect-ratio: 4/5)" srcset="./scenes/mountain-tall-1080.webp" />
       <img src="./scenes/mountain-wide-2560.webp" srcset="./scenes/mountain-wide-1440.webp 1440w, ./scenes/mountain-wide-2560.webp 2560w" sizes="100vw" alt="" fetchpriority="high" />
-    </picture></div>
+    </picture></div></div>
     <div id="root"></div>
     <script type="module" src="./main.tsx"></script>
   </body>

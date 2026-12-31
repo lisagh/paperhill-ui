@@ -14,7 +14,7 @@ type Spring = { bend: number; speed: number };
 
 const scenes = import.meta.glob<{ setOpen: (open: boolean) => void }>('../../../paper-demo/{camp,coast,forest,lavender,mountain,world}.js');
 const query = new URLSearchParams(location.search), name = query.get('scene') ?? '';
-const tell = (state: State) => parent.postMessage({ scene: name, state }, location.origin);
+const tell = (state: State, speed?: number) => parent.postMessage({ scene: name, state, speed }, location.origin);
 
 /** Stiff enough to be paper, with so little damping that it trembles before it rests. */
 const swing = (one: Spring, push: number, dt: number, stiff: number, damp: number) => {
@@ -31,6 +31,13 @@ async function start() {
   const canvas: HTMLCanvasElement = H.renderer.domElement;
 
   if (query.has('light')) H.scene.traverse((one: any) => { if (one.isLight && one.shadow?.mapSize.x > 2048) { one.shadow.mapSize.set(2048, 2048); one.shadow.map?.dispose(); one.shadow.map = null; } });
+
+  if (query.has('light')) {
+    // The shadows are half of the work, and nobody sees that they are drawn at every third frame only.
+    H.renderer.shadowMap.autoUpdate = false; let turn = 0;
+    H.onStep(() => { if (turn++ % 3 === 0) H.renderer.shadowMap.needsUpdate = true; });
+  }
+  canvas.addEventListener('webglcontextlost', () => tell('failed'));
 
   /* The wind. Each piece of paper is a spring that a gust pushes and that swings back. */
   const pieces = (H.hinges as Hinge[]).filter((one) => one.swayAmp > 0).map((hinge) => ({ hinge, bend: 0, speed: 0 }));
@@ -96,6 +103,6 @@ async function start() {
   });
   await new Promise((next) => setTimeout(next, 800));   // the first frames are always slow
   for (const part of [0.7, 0.5, 0.35].filter((one) => full * one >= 0.5)) { if (!(await rate() < 40)) return; sharp(part); }
-  if (query.has('standing') && !query.has('asked') && await rate() < 15) tell('slow');
+  if (query.has('standing') && !query.has('asked')) { const speed = await rate(); if (speed < (query.has('light') ? 6 : 15)) tell('slow', Math.round(speed)); }
 }
 start().catch((error) => { console.error(error); tell('failed'); });

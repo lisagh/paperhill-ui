@@ -374,21 +374,31 @@ function App() {
   const [rises, setRises] = useState(() => movesAtFirst && page === ''), home = page === '' && walking;
   useEffect(() => { const timer = setTimeout(() => setRises(false), 3200); return () => clearTimeout(timer); }, []);   // only once
   // A gust as soon as it answers, so that one sees that it does.
-  const onWorld = useCallback((state: string) => { setWorld(state === 'ready' ? 'ready' : 'off'); setWhy(state === 'slow' ? 'The scene was slow here, so this is a film.' : state === 'failed' ? 'This browser could not draw the scene.' : ''); setTimeout(keep, state === 'ready' ? 5000 : 0); if (state === 'ready') setTimeout(() => setGusts((now) => now + 1), 700); }, []);
-  useEffect(() => { if (world === 'wait' && home && look.moving) { const timer = setTimeout(() => { keep('yes'); setWorld('loading'); }, 300); return () => clearTimeout(timer); } }, [world, home, look.moving]);
+  const onWorld = useCallback((state: string, speed?: number) => { setWorld(state === 'ready' ? 'ready' : 'off'); setWhy(state === 'slow' ? `This device draws ${speed} pictures a second, so this is a film.` : state === 'failed' ? 'This browser could not draw the scene.' : ''); if (state === 'ready') setTimeout(() => setGusts((now) => now + 1), 700); }, []);
+  useEffect(() => { if (world === 'wait' && home && look.moving) { const timer = setTimeout(() => setWorld('loading'), 300); return () => clearTimeout(timer); } }, [world, home, look.moving]);
   useEffect(() => { if (!home) { setWorld((now) => (now === 'off' ? now : 'wait')); } }, [home]);
-  useEffect(() => { const left = () => keep(); addEventListener('pagehide', left); return () => removeEventListener('pagehide', left); }, []);   // leaving is not failing
+  // The note lies there as long as the scene runs. Leaving takes it away; a page that the phone throws out cannot.
+  const running = home && (world === 'loading' || world === 'ready');
+  useEffect(() => {
+    if (!running) return;
+    const mark = () => keep(document.hidden ? undefined : 'yes'), left = () => keep();
+    mark(); document.addEventListener('visibilitychange', mark); addEventListener('pagehide', left);
+    return () => { left(); document.removeEventListener('visibilitychange', mark); removeEventListener('pagehide', left); };
+  }, [running]);
+  // The line that says how to play stays until someone does, or for half a minute.
+  const [played, setPlayed] = useState(false), onPlay = useCallback(() => setPlayed(true), []);
+  useEffect(() => { if (world === 'ready') { const timer = setTimeout(onPlay, 30000); return () => clearTimeout(timer); } }, [world, onPlay]);
   const playing = home && world === 'ready' && part === 'blue';
   useEffect(() => showScene(scene, look.moving && page === '' && !playing), [scene, look.moving, page, playing]);
 
   const body: ReactNode = page === 'components' ? <Components name={name} /> : page === 'colors' ? <Colors look={look} change={change} theme={theme} /> : page === 'scenes' ? <Scenes first={scene ?? 'mountain'} /> : page === 'templates' ? <Templates /> : page === 'start' ? <Start /> : <Home look={look} theme={theme} onPart={setPart} sky={<>
-    {playing && <Sky hour={hour} onHour={setHour} onGust={() => setGusts((now) => now + 1)} />}
-    {part === 'blue' && world === 'off' && home && look.moving && <div className="start-play"><Button onClick={() => { keep('yes'); setAsked(true); setWhy(''); setWorld('loading'); }}><Icon name="right" />Play with the scene</Button>{why && <p>{why}</p>}</div>}
-    {part === 'blue' && (world === 'loading' || playing) && <p key={world} className={playing ? 'hint goes' : 'hint'}>{!playing ? 'Getting the scene ready to play' : touch ? 'Tap or swipe the trees. Pull the sun.' : 'Move over the trees. Click for a gust. Pull the sun.'}</p>}
+    {playing && <Sky hour={hour} onHour={(next) => { setHour(next); onPlay(); }} onGust={() => { setGusts((now) => now + 1); onPlay(); }} />}
+    {part === 'blue' && world === 'off' && home && look.moving && <div className="start-play"><Button onClick={() => { setAsked(true); setWhy(''); setWorld('loading'); }}><Icon name="right" />Play with the scene</Button>{why && <p>{why}</p>}</div>}
+    {part === 'blue' && (world === 'loading' || (playing && !played)) && <p key={world} className="hint">{!playing ? 'Getting the scene ready to play' : touch ? 'Tap or swipe the trees. Pull the sun.' : 'Move over the trees. Click for a gust. Pull the sun.'}</p>}
   </>} />;
   return (
     <div className={rises ? 'rises' : undefined}>
-    {home && (world === 'loading' || world === 'ready') && createPortal(<div className={playing ? undefined : 'waits'}><World name="mountain" title="Paper mountains" standing asked={asked} hour={hour} moving={look.moving && part === 'blue'} gusts={gusts} onState={onWorld} /></div>, still)}
+    {home && (world === 'loading' || world === 'ready') && createPortal(<div className={playing ? undefined : 'waits'}><World name="mountain" title="Paper mountains" standing asked={asked} hour={hour} moving={look.moving && part === 'blue'} gusts={gusts} onState={onWorld} onPlay={onPlay} /></div>, still)}
     <ThemeProvider theme={shown} className={look.paper ? 'ph-paper' : undefined}>
       <a className="skip" href="#main" onClick={(event) => { event.preventDefault(); main.current?.focus(); }}>Skip to the content</a>
       <header className={walking ? 'site-top stays' : 'site-top'}>

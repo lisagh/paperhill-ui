@@ -14,21 +14,23 @@ type WorldProps = Play & {
   over?: RefObject<HTMLElement | null>;
   /** Goes up by one for a gust from one side to the other. */
   gusts: number;
-  onState: (state: State) => void;
+  onState: (state: State, speed?: number) => void;
+  /** The visitor blew at the scene. */
+  onPlay?: () => void;
 };
 
 /** A phone has little memory for pictures: they are printed smaller there. */
-const light = matchMedia('(pointer: coarse)').matches ? '&light&res=0.6' : '';
+const light = matchMedia('(pointer: coarse)').matches ? '&light&res=0.45' : '';
 
 /** The scene, drawn by the visitor's own computer (live/live.ts). */
-export function World({ name, title, standing, asked, over, gusts, hour, moving, onState }: WorldProps) {
+export function World({ name, title, standing, asked, over, gusts, hour, moving, onState, onPlay }: WorldProps) {
   const frame = useRef<HTMLIFrameElement>(null), [ready, setReady] = useState(false);
   const send = (order: Order) => frame.current?.contentWindow?.postMessage(order, location.origin);
   useEffect(() => {
     const listen = (event: MessageEvent) => {
       if (event.origin !== location.origin || event.source !== frame.current?.contentWindow) return;
       if (event.data.state === 'ready') setReady(true);
-      onState(event.data.state);
+      onState(event.data.state, event.data.speed);
     };
     addEventListener('message', listen);
     return () => removeEventListener('message', listen);
@@ -46,10 +48,10 @@ export function World({ name, title, standing, asked, over, gusts, hour, moving,
       last = now;
     };
     // A click on a card or a button is not meant for the scene.
-    const blow = (event: Event) => { if (!(event.target as Element).closest('.ph-card, header, footer, button, a, input, label')) { const { x, y } = at(event as globalThis.PointerEvent); send({ gust: { x, y } }); } };
+    const blow = (event: Event) => { if (!(event.target as Element).closest('.ph-card, header, footer, button, a, input, label')) { const { x, y } = at(event as globalThis.PointerEvent); send({ gust: { x, y } }); onPlay?.(); } };
     place.addEventListener('pointermove', stir, { passive: true }); place.addEventListener('pointerdown', blow);
     return () => { place.removeEventListener('pointermove', stir); place.removeEventListener('pointerdown', blow); };
-  }, [ready, moving, over]);
+  }, [ready, moving, over, onPlay]);
   return <iframe ref={frame} src={`./live/index.html?scene=${name}${standing ? '&standing' : ''}${asked ? '&asked' : ''}${light}`} title={title} tabIndex={-1} className={ready ? 'world ready' : 'world'} />;
 }
 

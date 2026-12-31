@@ -148,7 +148,14 @@ export function createScene({ C, heroAt, subject, pathX, dry = () => true, figur
     // The prints go to the graphics card one by one, not all with the first picture.
     const maps = new Set();
     H.scene.traverse((o) => { for (const m of [o.material].flat()) if (m) for (const key in m) if (m[key]?.isTexture) maps.add(m[key]); });
-    for (const map of maps) { await breathe(); H.renderer.initTexture(map); }
+    // ?light: a phone needs the memory, so each drawing is thrown away as soon as the last map made of it is on the card.
+    const light = new URLSearchParams(location.search).has('light'), waiting = new Map();
+    for (const map of maps) waiting.set(map.image, (waiting.get(map.image) ?? 0) + 1);
+    for (const map of maps) {
+      await breathe(); H.renderer.initTexture(map);
+      const drawing = map.image, left = waiting.get(drawing) - 1; waiting.set(drawing, left);
+      if (light && !left && drawing instanceof HTMLCanvasElement) drawing.width = drawing.height = 0;
+    }
   };
 
   /** Starts the world. weather(life) adds what moves; night: 0 to 1. */

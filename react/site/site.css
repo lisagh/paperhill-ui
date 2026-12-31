@@ -128,7 +128,6 @@ pre:focus-visible, .theme:focus-visible, .own input:focus-visible { outline: 3px
 .part:first-child { position: relative; }
 .part:first-child .sky { position: absolute; top: 24px; right: 0; width: min(560px, 48%); animation: arrive .8s both; }
 .hint { position: absolute; right: 0; top: 132px; max-width: 100%; margin: 0; padding: 6px 14px; border-radius: 4px; background: var(--ph-surface); color: var(--ph-text); font-size: 15px; font-weight: 600; box-shadow: 0 3px 8px rgb(30 34 54 / .35); animation: arrive .4s both; pointer-events: none; }
-.hint.goes { animation: arrive .4s both, arrive .6s 9s reverse forwards; }
 .part:first-child { touch-action: pan-y; }
 @media (max-aspect-ratio: 4/5) { #still .world { --w: max(100vw, 56.25lvh); top: 0; height: max(100lvh, 177.78vw); } }
 @media (max-width: 760px) {

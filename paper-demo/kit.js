@@ -12,6 +12,14 @@ export { P2, EX, bridge, MOODS };
 
 const D = P2.draw2;
 
+/** Lets the page answer clicks and scrolling between two pieces: a world takes seconds to cut out. */
+let since = performance.now();
+export const breathe = async () => {
+  if (performance.now() - since < 12) return;
+  await new Promise((go) => { const { port1, port2 } = new MessageChannel(); port1.onmessage = () => { port1.close(); go(); }; port2.postMessage(0); });
+  since = performance.now();
+};
+
 /**
  * C: the colors (wall, window, door, ink, stone, wood, trunk, hill). heroAt and subject: where the figure stands, and
  * what a narrow screen turns to. pathX(z): the middle of the path. dry(x, z, m): false where there is water.
@@ -109,7 +117,7 @@ export function createScene({ C, heroAt, subject, pathX, dry = () => true, figur
    * Fills the open ground: woods where a slow noise is high, groups where it is middling, nothing where it is low.
    * Every cell has its own seed, so each screen shape shows the same pieces in the same places.
    */
-  const fill = ({ trees, treeAt = 0.5, dress, small, most = {}, groups = [2, 3], bare = 0.26, front }) => {
+  const fill = async ({ trees, treeAt = 0.5, dress, small, most = {}, groups = [2, 3], bare = 0.26, front }) => {
     stream = P2.rng(202);
     const cell = (gx, gz, salt) => (Math.imul(Math.round(gx * 10), 73856093) ^ Math.imul(Math.round(gz * 10), 19349663) ^ Math.imul(salt, 83492791)) >>> 0;
     const ph = [0, 0, 0, 0].map(() => rnd() * 6.28), pick = (list) => list[Math.floor(rnd() * list.length)];
@@ -119,6 +127,7 @@ export function createScene({ C, heroAt, subject, pathX, dry = () => true, figur
     // nothing tall in front of the figure
     const corridor = (x, z) => z > heroAt[1] - 1 && z < heroAt[1] + 16 && Math.abs(x - heroAt[0]) < 7 + (z - heroAt[1]) * 0.35;
     for (let gz = -46; gz <= 27; gz += 3.1) for (let gx = -46; gx <= 46; gx += 3.1) {
+      await breathe();
       stream = P2.rng(cell(gx, gz, 19));
       const x = gx + (rnd() - 0.5) * 2.6, z = gz + (rnd() - 0.5) * 2.6, l = lush(x, z);
       if (!H.inFrame(x, z, 0.12, 4) || l < bare || placed.some(([px, pz]) => Math.hypot(x - px, z - pz) < 3.0)) continue;
@@ -127,6 +136,7 @@ export function createScene({ C, heroAt, subject, pathX, dry = () => true, figur
       else if (free(x, z, 1.0)) group(x, z, kinds(groups[0] + Math.floor(rnd() * groups[1])), 1.1);
     }
     for (let gz = -30; gz <= 12; gz += 2.0) for (let gx = -40; gx <= 40; gx += 2.0) {
+      await breathe();
       stream = P2.rng(cell(gx, gz, 69));
       const x = gx + (rnd() - 0.5) * 1.6, z = gz + (rnd() - 0.5) * 1.6, l = lush(x, z);
       if (!H.inFrame(x, z, 0.05, 1) || l < bare || !free(x, z, 0.4) || placed.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.8)) continue;
@@ -134,7 +144,11 @@ export function createScene({ C, heroAt, subject, pathX, dry = () => true, figur
     }
     // big, blurred pieces along the bottom edge make the world look small
     stream = P2.rng(303);
-    for (const [sx, dz, s, kind, crossed] of front) { const p = H.groundAt(sx, -1); if (p) popup(...K[kind](), { x: p.x, z: p.z + dz, cross: !!crossed, scale: s }); }
+    for (const [sx, dz, s, kind, crossed] of front) { await breathe(); const p = H.groundAt(sx, -1); if (p) popup(...K[kind](), { x: p.x, z: p.z + dz, cross: !!crossed, scale: s }); }
+    // The prints go to the graphics card one by one, not all with the first picture.
+    const maps = new Set();
+    H.scene.traverse((o) => { for (const m of [o.material].flat()) if (m) for (const key in m) if (m[key]?.isTexture) maps.add(m[key]); });
+    for (const map of maps) { await breathe(); H.renderer.initTexture(map); }
   };
 
   /** Starts the world. weather(life) adds what moves; night: 0 to 1. */

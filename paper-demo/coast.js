@@ -78,7 +78,7 @@ for (const [x, z, k] of [[-36, -40, 2.2], [40, -42, 2.6], [-14, -46, 1.9]]) W.hi
 for (const [x, z, k] of [[29, -2, 1], [23, 5, 0.9], [35, -7, 1.2]]) W.hillock(x, z, { w: 4.4 * k, h: 3 * k, n: 3, col: C.stone, accent: '#e8eaea', yaw: -0.2 });
 W.doll();
 
-W.fill({
+await W.fill({
   dress: ['grass', 'grass', 'grassB', 'rock', 'bush', 'rock'], small: ['grassB', 'grass', 'grassB', 'rock'], most: { rock: 12 },
   front: [[-0.5, 6.7, 1.8, 'grass'], [1.05, 7.2, 1.8, 'bush'], [0.3, 8.2, 1.6, 'grass']],
 });

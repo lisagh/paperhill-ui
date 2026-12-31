@@ -79,7 +79,7 @@ for (const [x, z, k] of [[28, -34, 2.6], [-2, -40, 2.9], [-34, -36, 2.5], [50, -
 for (const [x, z, kind, scale] of [[14.6, -15, 'dark', 1.1], [19, -17, 'light', 1.15], [25, -14, 'dark', 1.2], [29, -9, 'light', 1.1], [9, -20, 'dark', 1.2], [31.5, -4, 'dark', 1.15], [-15.6, -3, 'dark', 1], [-18.4, -9, 'light', 1.15], [-16, -17, 'dark', 1.2], [-6, -20.5, 'light', 1.1], [0, -23, 'dark', 1.3], [21, -25, 'dark', 1.4], [33, -18, 'dark', 1.4], [-26, -22, 'dark', 1.4], [30, 7, 'light', 0.95]]) if (W.free(x, z, -0.6)) { popup(...K[kind](), { x, z, cross: true, sway: 0.5, scale }); mark(x, z, 2.1); }
 W.doll();
 
-W.fill({
+await W.fill({
   trees: ['dark', 'light', 'dark'], treeAt: 0.44, dress: ['bush', 'fern', 'rock', 'stump', 'fern', 'fox', 'bush'], small: ['fern', 'rock', 'fern', 'bush'], most: { fox: 2, stump: 3, rock: 10 },
   front: [[-1.05, 5.2, 1.8, 'dark', true], [-0.4, 6.8, 1.7, 'fern'], [1.22, 7.6, 1.9, 'dark', true], [0.3, 8.2, 1.6, 'bush']],
 });

@@ -57,7 +57,7 @@ for (const [x, z, kind, scale] of [[7, -15, 'dark', 1.1], [18, -16, 'light', 1.0
 W.doll();
 group(pathX(1) + 5.6, 1, ['mushroom', 'fern', 'rock'], 0.8); mark(pathX(1) + 5.6, 1, 2.6);
 
-W.fill({
+await W.fill({
   trees: ['dark', 'oak', 'light', 'oakB', 'dark', 'birch'], treeAt: 0.36, dress: ['bush', 'fern', 'fern', 'rock', 'mushroom', 'stump', 'fox', 'bush'], small: ['fern', 'fern', 'rock', 'fern', 'bush'],
   most: { fox: 2, mushroom: 2, rock: 9, stump: 4 },
   front: [[-1.05, 5.2, 1.7, 'dark', true], [-0.4, 6.8, 1.7, 'fern'], [1.05, 7.2, 1.8, 'oak', true], [0.3, 8.2, 1.6, 'bush']],

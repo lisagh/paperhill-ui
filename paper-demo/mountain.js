@@ -1,6 +1,6 @@
 // The paper mountains: one great peak with a cable car, a cabin at its foot and a ski run. The Blue colors' scene.
 // See kit.js for where the pieces come from (xikhar/papercraft, MIT).
-import { createScene, EX, P2 } from './kit.js';
+import { createScene, EX, P2, breathe } from './kit.js';
 
 const C = {
   ground: '#dbe6f1', wash: '#bfd3e7', washLight: '#e9eff6', run: '#f6fafd', track: '#a9c2dc', snow: '#f3f7fb',
@@ -90,11 +90,12 @@ Object.assign(K, {
 });
 
 // the great peak and its shoulders, the back ones paler; more ranges far behind
-const range = (cards) => cards.forEach(([x, z, w, h, lean, color, low]) => popup(rough(alp(w, h, lean)), paintAlp(color, low), { x, z, yaw: -0.04 }));
-range([[-20, -40, 32, 14, 0.1, P2.shade(C.peakB, 0.2)], [50, -42, 36, 17, -0.1, P2.shade(C.peakB, 0.2)], [4, -36, 26, 14, -0.05, P2.shade(C.peakB, 0.12)],
+const range = async (cards) => { for (const [x, z, w, h, lean, color, low] of cards) { await breathe(); popup(rough(alp(w, h, lean)), paintAlp(color, low), { x, z, yaw: -0.04 }); } };
+await range([[-20, -40, 32, 14, 0.1, P2.shade(C.peakB, 0.2)], [50, -42, 36, 17, -0.1, P2.shade(C.peakB, 0.2)], [4, -36, 26, 14, -0.05, P2.shade(C.peakB, 0.12)],
   [38, -26, 22, 13, 0.08, C.peakB], [-12, -27, 22, 11, -0.1, C.peakB], [19, -18.5, 27, 13.6, 0.02, C.peak, 0.5], [30, -16.6, 15, 8.6, 0.1, P2.shade(C.peak, -0.06), 0.6], [9, -16.4, 13, 7, -0.12, P2.shade(C.peak, -0.04), 0.6]]);
 mark(21, -19, 11); mark(33, -18, 7); mark(8, -18, 6);
 
+await breathe();
 // the cabin: one steep roof down to the snow, and a front that is mostly window
 {
   const [x, z] = CABIN, w = 7, h = 7.4, d = 6, yaw = -0.3, slope = Math.hypot(w / 2, h), lean = Math.atan2(w / 2, h), side = [[-d / 2, 0], [d / 2, 0], [d / 2, slope + 0.2], [-d / 2, slope + 0.2]];
@@ -113,6 +114,7 @@ mark(21, -19, 11); mark(33, -18, 7); mark(8, -18, 6);
   popup(...K.snowman(), { x: x + 2.6, z: z + 7.4, yaw: -0.15, scale: 1.05 }); mark(x + 2.6, z + 7.4, 2.2);
 }
 
+await breathe();
 // the cable car: masts, a rope, and cabins that go up. It lies in one plane, so it folds like any other card.
 // In 12 seconds, the length of the film, every cabin takes the place of the next one in its color. So the film has no seam.
 const lift = (() => {
@@ -134,13 +136,13 @@ const lift = (() => {
 // slalom gates, one on each side in turn
 [-9, -4.5, 0.2, 5.6, 11].forEach((z, i) => { const s = i % 2 ? 1 : -1, x = pathX(z) + s * (half(z) + 0.1); popup(...K.gate(i % 2 ? C.blue : C.red), { x, z, yaw: -0.1, sway: 0.3 }); mark(x, z, 1.6); });
 // spruces: a wood on the left slope, and some at the foot of the peak
-for (const [x, z, k] of [[2, -13.5, 0.95], [-2, -11, 1.05], [-6.5, -14, 1.1], [-3.5, -17.5, 1.1], [-11, -11.5, 1.1], [-8, -7, 1.05], [-13.5, -17, 1.2], [-15.5, -6.5, 1.1], [-19.5, -12, 1.2], [-3, -4.8, 0.9], [29.5, -12, 0.95], [33, -9, 1.05], [31, -4.5, 0.85], [37, -13, 1.2], [36.5, -4, 1]]) { popup(...K.pine(), { x, z, cross: true, sway: 0.4, scale: k }); mark(x, z, 2.2); }
-for (const [x, z, o] of [[27.5, 4.5, { w: 5, h: 3.2, n: 3, yaw: -0.15 }], [1, 1.5, { w: 5.6, h: 3, n: 3, yaw: 0.15 }]]) W.hillock(x, z, { col: C.hill, accent: '#ffffff', ...o });
+for (const [x, z, k] of [[2, -13.5, 0.95], [-2, -11, 1.05], [-6.5, -14, 1.1], [-3.5, -17.5, 1.1], [-11, -11.5, 1.1], [-8, -7, 1.05], [-13.5, -17, 1.2], [-15.5, -6.5, 1.1], [-19.5, -12, 1.2], [-3, -4.8, 0.9], [29.5, -12, 0.95], [33, -9, 1.05], [31, -4.5, 0.85], [37, -13, 1.2], [36.5, -4, 1]]) { await breathe(); popup(...K.pine(), { x, z, cross: true, sway: 0.4, scale: k }); mark(x, z, 2.2); }
+for (const [x, z, o] of [[27.5, 4.5, { w: 5, h: 3.2, n: 3, yaw: -0.15 }], [1, 1.5, { w: 5.6, h: 3, n: 3, yaw: 0.15 }]]) { await breathe(); W.hillock(x, z, { col: C.hill, accent: '#ffffff', ...o }); }
 // an upright screen sees further to the front
 if (H.frame.aspect < 1) for (const [x, z, kind, k] of [[4.5, 17, 'pine', 1], [21, 19, 'pine', 1.1], [2, 23, 'pine', 1.1], [24, 26, 'pine', 1.15], [6, 28, 'shrub', 1.1], [19.5, 24, 'drift', 1.1], [5.5, 20.5, 'drift', 1], [21, 31, 'shrub', 1.2], [3, 33, 'pine', 1.2]]) if (W.free(x, z, -0.4)) { popup(...K[kind](), { x, z, cross: kind === 'pine', scale: k }); mark(x, z, 2); }
 W.doll();
 
-W.fill({
+await W.fill({
   trees: ['pine'], treeAt: 0.5, dress: ['drift', 'drift', 'shrub', 'rock', 'drift'], small: ['drift', 'drift', 'shrub', 'rock'], most: { rock: 9 },
   front: [[-1.05, 5.2, 1.9, 'pine', true], [-0.38, 6.7, 1.8, 'drift'], [1.05, 7.2, 1.9, 'pine', true]],
 });

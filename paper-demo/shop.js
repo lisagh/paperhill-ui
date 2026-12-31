@@ -166,7 +166,7 @@ for (const [x, z] of [[24.6, -17.2], [26, -18.4], [23.2, -18.8], [-11.5, -12], [
 for (const [x, z, k] of [[33.8, -14, 1.1], [35.2, -14.8, 1.2], [-1, -17.5, 1.1], [0.6, -18.3, 1.25]]) { popup(...K.pencil(), { x, z, yaw: 0, scale: k }); mark(x, z, 1); }
 W.doll();
 
-W.fill({
+await W.fill({
   trees: ['fir'], treeAt: 0.56, dress: ['cube', 'peak', 'fanRed', 'peak', 'fanYellow', 'fanBlue', 'cube', 'fanOrange'], small: ['peak', 'cube', 'peak'], most: { fanRed: 2, fanYellow: 2, fanBlue: 2, fanOrange: 2 }, groups: [1, 2], bare: 0.5,
   front: [[-1.05, 5.2, 1.7, 'fir', true], [-0.4, 7, 1.7, 'peak'], [1.2, 7.4, 1.8, 'fanYellow'], [0.35, 8.2, 1.6, 'cube']],
 });

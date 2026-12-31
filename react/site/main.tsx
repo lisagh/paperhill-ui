@@ -1,17 +1,19 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 // @ts-expect-error The library does not install react-dom's types, and only the pages need them.
 import { createRoot } from 'react-dom/client';
+// @ts-expect-error The same.
+import { createPortal } from 'react-dom';
 import '../styles/styles.css';
 import '../paper/paper.css';
 import './site.css';
-import { Badge, Button, Card, Icon, Link, Notice, NumberField, Popover, RadioGroup, SegmentedControl, Select, Slider, Spinner, Switch, Tabs, TextField, ThemeProvider, contrast, createTheme, palettes, type ButtonColor, type Theme } from '../src';
+import { Badge, Button, Card, Icon, Link, Notice, NumberField, Popover, RadioGroup, SegmentedControl, Select, Spinner, Switch, Tabs, TextField, ThemeProvider, contrast, createTheme, palettes, type ButtonColor, type Theme } from '../src';
 import { Hills } from '../paper';
 import { Gallery } from '../demo/gallery';
 import { Scene, sceneNames, type SceneName } from '../src/Scene';
-import type { Settings } from './live/live';
 import { movesAtFirst, showScene } from './scene';
 import { Story, type Part } from './story';
 import shopCode from './templates/shop/Shop.tsx?raw';
+import { Sky, World } from './World';
 import { importsFor, specs, startValues, type Control, type Spec, type Value } from './specs';
 
 /* ---- The look: chosen once, used on every page ---- */
@@ -91,7 +93,7 @@ function Everything() {
 /** For any assistant that can run commands. The skill file is part of the npm package. */
 const ask = "Install paperhill-ui from npm, read its skills/paperhill-ui/SKILL.md, and use it for this project's UI.";
 
-function Home({ look, theme, onPart }: { look: Look; theme: Theme; onPart: (part: Part) => void }) {
+function Home({ look, theme, onPart, sky }: { look: Look; theme: Theme; onPart: (part: Part) => void; sky?: ReactNode }) {
   const scenic = look.paper && look.theme !== 'own';
   const first = (
     <Card title="React components made of cut paper" headingLevel={1} layers={2}>
@@ -105,7 +107,7 @@ function Home({ look, theme, onPart }: { look: Look; theme: Theme; onPart: (part
     </Card>
   );
   return (
-    <Story scenic={scenic} theme={theme} paper={look.paper} moving={look.moving} onPart={onPart} onStart={() => go('/start')} first={first}>
+    <Story scenic={scenic} theme={theme} paper={look.paper} sky={sky} onPart={onPart} onStart={() => go('/start')} first={first}>
       <Everything />
       <Card title="Eight button colors">
         <p>Strong or soft, the same in every theme.</p>
@@ -141,43 +143,32 @@ function OwnScene() {
   );
 }
 
-/** The scene, drawn by the visitor's own computer. See live/live.ts. */
-function Live({ name, settings }: { name: SceneName; settings: Settings }) {
-  const frame = useRef<HTMLIFrameElement>(null), [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
-  useEffect(() => {
-    const listen = (event: MessageEvent) => { if (event.origin === location.origin && event.source === frame.current?.contentWindow) setState(event.data.state); };
-    addEventListener('message', listen);
-    return () => removeEventListener('message', listen);
-  }, []);
-  useEffect(() => { if (state === 'ready') frame.current!.contentWindow!.postMessage(settings, location.origin); }, [state, settings]);
+/** A scene that answers, with its picture until it is ready. */
+function Live({ name, moving }: { name: SceneName; moving: boolean }) {
+  const [state, setState] = useState<'loading' | 'ready' | 'failed' | 'slow'>('loading'), [hour, setHour] = useState(1), [gusts, setGusts] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
   return (
-    <div className="preview live">
+    <div className="preview live" ref={box}>
       <img src={`./scenes/${name}-wide-1440.webp`} alt="" />
-      {state !== 'failed' && <iframe ref={frame} src={`./live/index.html?scene=${name}`} title={`Live scene: ${about[name]}`} tabIndex={-1} className={state} />}
+      {state !== 'failed' && <World name={name} title={`Live scene: ${about[name]}`} over={box} hour={hour} moving={moving} gusts={gusts} onState={setState} />}
+      {state === 'ready' && <Sky hour={hour} onHour={setHour} onGust={() => setGusts((now) => now + 1)} />}
       <div className="status">{state === 'loading' ? <div className="making"><Spinner label="Cutting the paper" /></div> : state === 'failed' && <Notice tone="danger" title="This browser cannot draw the scene">You see its picture. The film works too.</Notice>}</div>
     </div>
   );
 }
-const hours = ['Morning', 'Day', 'Sunset', 'Night'], breezes = ['Still', 'Breeze', 'Wind', 'Strong wind', 'Storm'];
 
 function Scenes({ first }: { first: SceneName }) {
   const [name, setName] = useState(first), [moving, setMoving] = useState(movesAtFirst), [run, setRun] = useState(0), [own, setOwn] = useState('original'), [picked, setPicked] = useState('#2c5f4a');
-  const [live, setLive] = useState('film'), [hour, setHour] = useState(1), [wind, setWind] = useState(1), [turn, setTurn] = useState(0);
-  const settings = useMemo(() => ({ hour, wind, turn, moving }), [hour, wind, turn, moving]);
+  const [live, setLive] = useState('film');
   const color = own === 'own' ? picked : undefined;
   return (
     <div className="stack">
       <Card title="Scenes" headingLevel={1} layers={2}><p className="lead">Six paper worlds that fold open by themselves. Use one alone: it needs no theme, no style sheet and no other component. Pick a color to make one of your own, or play with the wind and the light in 3D.</p></Card>
       <div className="play">
-        <Card title="Try it" className="stage">{live === 'live' ? <Live key={`${name} ${run}`} name={name} settings={settings} /> : <Scene key={`${name} ${run}`} name={name} color={color} files="./scenes" shape="wide" moving={moving} label={about[name]} className="preview" />}</Card>
+        <Card title="Try it" className="stage">{live === 'live' ? <Live key={`${name} ${run}`} name={name} moving={moving} /> : <Scene key={`${name} ${run}`} name={name} color={color} files="./scenes" shape="wide" moving={moving} label={about[name]} className="preview" />}</Card>
         <Card title="Change it" className="knobs">
           <Select label="Scene" options={sceneNames.map((value) => ({ value: value as string, label: about[value] }))} value={name} onChange={(value) => setName(value as SceneName)} />
-          <SegmentedControl label="Show it as" help={live === 'live' ? 'Move the pointer over the trees to make wind. Drag to look around.' : 'Live 3D is drawn by your own computer.'} options={[{ value: 'film', label: 'Film' }, { value: 'live', label: 'Live 3D' }]} value={live} onChange={setLive} />
-          {live === 'live' && <>
-            <Slider label="Time of day" min={0} max={3} step={0.05} value={hour} onChange={setHour} format={(value) => hours[Math.round(value)]!} />
-            <Slider label="Wind" min={0} max={4} step={0.5} value={wind} onChange={setWind} format={(value) => breezes[Math.round(value)]!} />
-            <Slider label="Look from" min={-12} max={12} step={1} value={turn} onChange={setTurn} format={(value) => (value === 0 ? 'The front' : value < 0 ? 'The left' : 'The right')} />
-          </>}
+          <SegmentedControl label="Show it as" help={live === 'live' ? 'Pull the sun across the sky. Move the pointer to make wind, and click for a gust.' : 'Live 3D is drawn by your own computer.'} options={[{ value: 'film', label: 'Film' }, { value: 'live', label: 'Live 3D' }]} value={live} onChange={setLive} />
           {live === 'film' && <SegmentedControl label="Colors" options={[{ value: 'original', label: 'Original' }, { value: 'own', label: 'Your own' }]} value={own} onChange={setOwn} />}
           {live === 'film' && color && <ColorField value={picked} onChange={setPicked} />}
           <Switch label="Moving" on={moving} onChange={setMoving} />
@@ -319,6 +310,10 @@ const go = (path: string) => { location.hash = path; };
 const read = () => location.hash.replace(/^#/, '').split('/').filter(Boolean);
 const pages = [['', 'Home'], ['components', 'Components'], ['templates', 'Templates'], ['colors', 'Colors'], ['scenes', 'Scenes'], ['start', 'Start']] as const;
 
+/** A computer with a mouse gets the scene that answers. Others, and people who asked for less motion or data, keep the film. */
+const canPlay = movesAtFirst && matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1000px)').matches && (navigator.hardwareConcurrency || 8) >= 4;
+const still = document.getElementById('still')!;
+
 function App() {
   const [[page = '', name = 'Button'], setPath] = useState(read);
   const [look, setLook] = useState<Look>({ theme: 'blue', color: '#2c5f4a', dark: false, paper: true, moving: movesAtFirst });
@@ -344,11 +339,24 @@ function App() {
     root.style.colorScheme = now === 'night' || (look.theme === 'own' && look.dark) ? 'dark' : 'light';
   }, [look, theme, now]);
   // It moves on the first page only: the other pages are for reading.
-  useEffect(() => showScene(scene, look.moving && page === ''), [scene, look.moving, page]);
+  // Where it can, the first scene answers: the film shows it until it is built, and takes over again further down.
+  const [world, setWorld] = useState<'wait' | 'loading' | 'ready' | 'off'>(canPlay ? 'wait' : 'off'), [hour, setHour] = useState(1), [gusts, setGusts] = useState(0), [folded, setFolded] = useState(false);
+  const [rises, setRises] = useState(() => movesAtFirst && page === ''), home = page === '' && walking;
+  useEffect(() => { const timer = setTimeout(() => setRises(false), 3200); return () => clearTimeout(timer); }, []);   // only once
+  // A gust as soon as it answers, so that one sees that it does.
+  const onWorld = useCallback((state: string) => { setWorld(state === 'ready' ? 'ready' : 'off'); if (state === 'ready') setTimeout(() => setGusts((now) => now + 1), 700); }, []);
+  useEffect(() => { if (world === 'wait' && home && look.moving) { const timer = setTimeout(() => setWorld('loading'), 1000); return () => clearTimeout(timer); } }, [world, home, look.moving]);
+  useEffect(() => { if (!home) { setWorld((now) => (now === 'off' ? now : 'wait')); setFolded(false); } }, [home]);
+  const playing = home && world === 'ready' && part === 'blue';
+  useEffect(() => showScene(scene, look.moving && page === '' && !playing), [scene, look.moving, page, playing]);
 
-  const body: ReactNode = page === 'components' ? <Components name={name} /> : page === 'colors' ? <Colors look={look} change={change} theme={theme} /> : page === 'scenes' ? <Scenes first={scene ?? 'mountain'} /> : page === 'templates' ? <Templates /> : page === 'start' ? <Start /> : <Home look={look} theme={theme} onPart={setPart} />;
+  const body: ReactNode = page === 'components' ? <Components name={name} /> : page === 'colors' ? <Colors look={look} change={change} theme={theme} /> : page === 'scenes' ? <Scenes first={scene ?? 'mountain'} /> : page === 'templates' ? <Templates /> : page === 'start' ? <Start /> : <Home look={look} theme={theme} onPart={setPart} sky={playing && <>
+    <Sky hour={hour} onHour={setHour} onGust={() => setGusts((now) => now + 1)} />
+    <div className="side-buttons"><Button variant="secondary" onClick={() => setFolded(!folded)}>{folded ? 'Bring the card back' : 'Just the scene'}</Button></div>
+  </>} />;
   return (
-    <>
+    <div className={`${rises ? 'rises' : ''} ${folded && playing ? 'folded' : ''}`}>
+    {home && (world === 'loading' || world === 'ready') && createPortal(<div className={playing ? undefined : 'waits'}><World name="mountain" title="Paper mountains" standing hour={hour} moving={look.moving && part === 'blue'} gusts={gusts} onState={onWorld} /></div>, still)}
     <ThemeProvider theme={shown} className={look.paper ? 'ph-paper' : undefined}>
       <a className="skip" href="#main" onClick={(event) => { event.preventDefault(); main.current?.focus(); }}>Skip to the content</a>
       <header className={walking ? 'site-top stays' : 'site-top'}>
@@ -370,7 +378,7 @@ function App() {
           <p>MIT license. Made by Lisha Chen. <Link href="https://github.com/lisagh/paperhill-ui">Code on GitHub</Link>. Inspired by <Link href="https://github.com/xikhar/papercraft">papercraft</Link> by xikhar, which also draws the paper scenes (MIT). Drawn with <Link href="https://threejs.org">three.js</Link> (MIT). Set in <Link href="https://github.com/jpt/barlow">Barlow</Link> (SIL Open Font License). <Link href="./licenses.txt">All licenses</Link></p>
         </Card></footer></ThemeProvider>
       </div>
-    </>
+    </div>
   );
 }
 

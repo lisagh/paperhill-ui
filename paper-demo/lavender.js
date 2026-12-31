@@ -81,7 +81,7 @@ for (const [x, z, k] of [[30, -34, 2.4], [2, -42, 2.7], [-34, -42, 2.4], [50, -3
 for (const [x, z] of [[24.5, -9], [27.5, -10.5], [30.5, -9.4], [-1.6, -17], [21.5, -26]]) { popup(...K.cypress(), { x, z, cross: true, sway: 0.5 }); mark(x, z, 1.4); }
 W.doll();
 
-W.fill({
+await W.fill({
   trees: ['olive', 'olive', 'plum', 'olive'], treeAt: 0.45, dress: ['bush', 'lavender', 'tuft', 'leafy', 'rock', 'tuft'], small: ['tuft', 'leafy', 'lavender', 'tuft'], most: { rock: 5 },
   front: [[-1.05, 5.2, 1.7, 'plum', true], [-0.4, 6.8, 1.7, 'lavender'], [1.05, 7.2, 1.7, 'olive', true], [0.3, 8.2, 1.6, 'tuft']],
 });

@@ -4,6 +4,8 @@
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { appendFileSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 
 const open = async (page, voiceOver, name) => {
   await page.goto('about:blank');
@@ -11,15 +13,21 @@ const open = async (page, voiceOver, name) => {
   await page.locator('h1', { hasText: name }).waitFor();
   await voiceOver.navigateToWebContent();
 };
-/** Does something, waits for the voice, and gives back all that was said. */
+const ask = promisify(execFile);
+/** Asks VoiceOver itself: Guidepup notes only what follows its own keys, not what a focus or a message makes it say. */
+const last = async () => { try { return (await ask('osascript', ['-e', 'tell application "VoiceOver" to return content of last phrase'], { timeout: 4000 })).stdout.trim(); } catch (error) { return `(no answer: ${String(error.stderr || error.message).trim().slice(0, 160)})`; } };
+/** Does something, listens for a while, and gives back all that was said. */
 const heard = async (voiceOver, what, act) => {
-  await voiceOver.clearSpokenPhraseLog();
+  const before = await last(), said = [];
   await act();
-  await new Promise((done) => setTimeout(done, 2500));
-  await voiceOver.lastSpokenPhrase();
-  const said = (await voiceOver.spokenPhraseLog()).join(' | ');
-  appendFileSync('spoken.md', `- **${what}**: ${said || '(nothing)'}\n`);
-  return said;
+  for (const end = Date.now() + 4000; Date.now() < end;) {
+    const now = await last();
+    if (now && now !== (said.at(-1) ?? before)) said.push(now);
+    await new Promise((done) => setTimeout(done, 80));
+  }
+  const all = said.join(' | ');
+  appendFileSync('spoken.md', `- **${what}**: ${all || `(nothing new after "${before}")`}\n`);
+  return all;
 };
 const example = (page) => page.locator('.example');
 

@@ -1,9 +1,7 @@
-# Lets VoiceOver read the components on a Mac at GitHub, and keeps what it said.
+# Lets VoiceOver read the components on a Mac at GitHub, and keeps what it said. Started by hand while it is being tried out.
 name: VoiceOver
 on:
   workflow_dispatch:
-  push:
-    paths: ['react/src/**', 'tools/voiceover/**', '.github/workflows/voiceover.yml']
 permissions:
   contents: read
 jobs:

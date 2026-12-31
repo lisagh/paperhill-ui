@@ -140,3 +140,4 @@ pre:focus-visible, .theme:focus-visible, .own input:focus-visible { outline: 3px
 .ways > :not(.strip) { position: relative; } .ways .strip { inset: 0; border-radius: 8px; border: 0; box-shadow: 0 1px 0 rgb(60 34 14 / .4), 0 4px 8px rgb(60 34 14 / .28); }
 .ph-paper .ways .strip { inset: 0; } .ways span { flex: 1; text-align: center; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .ways .ph-button { white-space: nowrap; padding-inline: 14px; } .ways ~ .stack { min-width: 0; } @media (max-width: 1000px) { .columns { gap: 28px; } }
+@media (max-width: 380px) { .site-top nav a { padding-inline: 3px; font-size: 14.5px; } }

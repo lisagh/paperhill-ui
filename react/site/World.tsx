@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from 'react';
 import { Button } from '../src';
 import type { SceneName } from '../src/Scene';
 import type { Order, State } from './live/live';
@@ -51,7 +51,7 @@ export function World({ name, title, standing, over, gusts, hour, moving, onStat
 const hours = ['Morning', 'Day', 'Sunset', 'Night'];
 
 /** What one can do in the scene, in the scene: a sun to pull across the sky, and a button that blows. Both work with the keyboard. */
-export function Sky({ hour, onHour, onGust, children }: { hour: number; onHour: (hour: number) => void; onGust: () => void; children?: ReactNode }) {
+export function Sky({ hour, onHour, onGust }: { hour: number; onHour: (hour: number) => void; onGust: () => void }) {
   const night = hour > 2.4;
   // The slider is for the keyboard and screen readers. A finger on its picture is followed here: Safari on iPhone takes only the thumb.
   const pull = (event: PointerEvent<HTMLInputElement>) => {
@@ -71,7 +71,6 @@ export function Sky({ hour, onHour, onGust, children }: { hour: number; onHour: 
         </svg>
       </div>
       <Button variant="secondary" onClick={onGust}><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" aria-hidden="true"><path d="M2 7h8.500a2.300 2.300 0 1 0-2.200-3M2 10.500h11.500a2.200 2.200 0 1 1-2.100 2.900M2 14h5" /></svg>Blow</Button>
-      {children}
     </div>
   );
 }

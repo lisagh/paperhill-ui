@@ -95,15 +95,21 @@ const ask = "Install paperhill-ui from npm, read its skills/paperhill-ui/SKILL.m
 
 function Home({ look, theme, onPart, sky }: { look: Look; theme: Theme; onPart: (part: Part) => void; sky?: ReactNode }) {
   const scenic = look.paper && look.theme !== 'own';
+  // The card leaves the scene as much room as it can: how to install is one press away, and it folds up to its title.
+  const [small, setSmall] = useState(false), [install, setInstall] = useState(false), more = useId();
   const first = (
-    <Card title="React components made of cut paper" headingLevel={1} layers={2}>
+    <Card title="React components made of cut paper" headingLevel={1} layers={small ? 1 : 2} className={small ? 'first small-card' : 'first'}>
+      {scenic && <button type="button" className="fold" aria-expanded={!small} aria-controls={more} aria-label="Details" onClick={() => setSmall(!small)}><Icon name={small ? 'plus' : 'minus'} /></button>}
+      <div id={more} hidden={small && scenic}>
       {!scenic && look.paper && <Hills />}
       <p className="lead">{specs.length} accessible components and six moving scenes, for your own site. Free and open source.</p>
-      <Tabs label="How to install" tabs={[
+      <div className="row"><Button onClick={() => go('/components/Button')}>Try the components</Button><Button variant="secondary" aria-expanded={install} onClick={() => setInstall(!install)}>Install<Icon name={install ? 'up' : 'down'} /></Button></div>
+      {install && <Tabs label="How to install" tabs={[
         { value: 'assistant', label: 'AI assistant', content: <div className="ask"><p>Paste this into Claude Code, Codex or another assistant.</p><Code label="Request for an assistant">{ask}</Code></div> },
         { value: 'npm', label: 'npm', content: <Code label="Command to install">npm install paperhill-ui</Code> },
-      ]} />
-      <div className="row"><Button onClick={() => go('/components/Button')}>Try the components</Button><Button variant="secondary" onClick={() => toPart('autumn')}>See them at work</Button></div>
+      ]} />}
+      <button type="button" className="onward" onClick={() => toPart('autumn')}>See them at work<Icon name="down" /></button>
+      </div>
     </Card>
   );
   return (
@@ -360,23 +366,23 @@ function App() {
   }, [look, theme, now]);
   // It moves on the first page only: the other pages are for reading.
   // Where it can, the first scene answers: the film shows it until it is built, and takes over again further down.
-  const [world, setWorld] = useState<'wait' | 'loading' | 'ready' | 'off'>(canPlay ? 'wait' : 'off'), [hour, setHour] = useState(1), [gusts, setGusts] = useState(0), [folded, setFolded] = useState(false);
+  const [world, setWorld] = useState<'wait' | 'loading' | 'ready' | 'off'>(canPlay ? 'wait' : 'off'), [hour, setHour] = useState(1), [gusts, setGusts] = useState(0);
   const [rises, setRises] = useState(() => movesAtFirst && page === ''), home = page === '' && walking;
   useEffect(() => { const timer = setTimeout(() => setRises(false), 3200); return () => clearTimeout(timer); }, []);   // only once
   // A gust as soon as it answers, so that one sees that it does.
   const onWorld = useCallback((state: string) => { setWorld(state === 'ready' ? 'ready' : 'off'); setTimeout(keep, state === 'ready' ? 5000 : 0); if (state === 'ready') setTimeout(() => setGusts((now) => now + 1), 700); }, []);
   useEffect(() => { if (world === 'wait' && home && look.moving) { const timer = setTimeout(() => { keep('yes'); setWorld('loading'); }, 300); return () => clearTimeout(timer); } }, [world, home, look.moving]);
-  useEffect(() => { if (!home) { setWorld((now) => (now === 'off' ? now : 'wait')); setFolded(false); } }, [home]);
+  useEffect(() => { if (!home) { setWorld((now) => (now === 'off' ? now : 'wait')); } }, [home]);
   useEffect(() => { const left = () => keep(); addEventListener('pagehide', left); return () => removeEventListener('pagehide', left); }, []);   // leaving is not failing
   const playing = home && world === 'ready' && part === 'blue';
   useEffect(() => showScene(scene, look.moving && page === '' && !playing), [scene, look.moving, page, playing]);
 
   const body: ReactNode = page === 'components' ? <Components name={name} /> : page === 'colors' ? <Colors look={look} change={change} theme={theme} /> : page === 'scenes' ? <Scenes first={scene ?? 'mountain'} /> : page === 'templates' ? <Templates /> : page === 'start' ? <Start /> : <Home look={look} theme={theme} onPart={setPart} sky={<>
-    {playing && <Sky hour={hour} onHour={setHour} onGust={() => setGusts((now) => now + 1)}><Button variant="secondary" onClick={() => setFolded(!folded)}>{folded ? 'Bring the card back' : 'Just the scene'}</Button></Sky>}
+    {playing && <Sky hour={hour} onHour={setHour} onGust={() => setGusts((now) => now + 1)} />}
     {part === 'blue' && (world === 'loading' || playing) && <p key={world} className={playing ? 'hint goes' : 'hint'}>{!playing ? 'Getting the scene ready to play' : touch ? 'Tap or swipe the trees. Pull the sun.' : 'Move over the trees. Click for a gust. Pull the sun.'}</p>}
   </>} />;
   return (
-    <div className={`${rises ? 'rises' : ''} ${folded && playing ? 'folded' : ''}`}>
+    <div className={rises ? 'rises' : undefined}>
     {home && (world === 'loading' || world === 'ready') && createPortal(<div className={playing ? undefined : 'waits'}><World name="mountain" title="Paper mountains" standing hour={hour} moving={look.moving && part === 'blue'} gusts={gusts} onState={onWorld} /></div>, still)}
     <ThemeProvider theme={shown} className={look.paper ? 'ph-paper' : undefined}>
       <a className="skip" href="#main" onClick={(event) => { event.preventDefault(); main.current?.focus(); }}>Skip to the content</a>

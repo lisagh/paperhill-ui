@@ -127,21 +127,17 @@ pre:focus-visible, .theme:focus-visible, .own input:focus-visible { outline: 3px
 #still .waits { opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; }
 .part:first-child { position: relative; }
 .part:first-child .sky { position: absolute; top: 24px; right: 0; width: min(560px, 48%); animation: arrive .8s both; }
-.part:first-child .sky .ph-button ~ .ph-button { position: absolute; right: 0; top: 64px; }
-.hint { position: absolute; right: 0; top: 150px; max-width: 100%; margin: 0; padding: 6px 14px; border-radius: 4px; background: var(--ph-surface); color: var(--ph-text); font-size: 15px; font-weight: 600; box-shadow: 0 3px 8px rgb(30 34 54 / .35); animation: arrive .4s both; pointer-events: none; }
+.hint { position: absolute; right: 0; top: 132px; max-width: 100%; margin: 0; padding: 6px 14px; border-radius: 4px; background: var(--ph-surface); color: var(--ph-text); font-size: 15px; font-weight: 600; box-shadow: 0 3px 8px rgb(30 34 54 / .35); animation: arrive .4s both; pointer-events: none; }
 .hint.goes { animation: arrive .4s both, arrive .6s 9s reverse forwards; }
 .part:first-child { touch-action: pan-y; }
 @media (max-aspect-ratio: 4/5) { #still .world { --w: max(100vw, 56.25lvh); top: 0; height: max(100lvh, 177.78vw); } }
 @media (max-width: 760px) {
   .part:first-child.part:first-child { padding-top: max(44svh, 300px); }
   .part:first-child .sky { top: 10px; left: 0; width: 100%; } .part:first-child .arc { height: 84px; }
-  /* A tap blows, so the button for it shows only when the keyboard or a screen reader is on it. */
-  .part:first-child .sky .arc + .ph-button:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
-  .part:first-child .sky .ph-button ~ .ph-button { top: calc(max(44svh, 300px) - 76px); right: auto; left: 0; } .hint { left: 50%; right: auto; translate: -50% 0; top: 104px; width: max-content; }
+  .hint { left: 50%; right: auto; translate: -50% 0; top: 104px; width: max-content; }
 }
 .rises .part:first-child .ph-card { transform-origin: 50% 100%; animation: stand 1s 1.900s both linear(0, .2 12%, .72 28%, 1.06 42%, 1.090 50%, 1.020 64%, .985 76%, 1); }
-.part:first-child .ph-card { transition: transform .5s, opacity .4s, visibility 0s; transform-origin: 50% 100%; }
-.folded .part:first-child .ph-card { animation: none; transform: perspective(1400px) rotateX(-86deg); opacity: 0; visibility: hidden; transition: transform .5s, opacity .4s .1s, visibility 0s .5s; }
+.part:first-child .ph-card { transform-origin: 50% 100%; }
 @keyframes stand { from { transform: perspective(1400px) rotateX(-88deg); opacity: 0; } 12% { opacity: 1; } to { transform: perspective(1400px) rotateX(0deg); } }
 @keyframes arrive { from { opacity: 0; } }
 .rises .part:first-child .ph-card:focus-within { animation: none; }
@@ -154,3 +150,13 @@ pre:focus-visible, .theme:focus-visible, .own input:focus-visible { outline: 3px
 .beside { justify-content: space-between; gap: 16px; } .beside a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 6px; background: var(--ph-surface); color: var(--ph-text); font-weight: 600; text-decoration: none; } .beside a:focus-visible { outline: 3px solid var(--ph-focus); outline-offset: 3px; }
 @media (max-width: 1000px) { .columns { gap: 28px; } .small.beside { display: flex; } }
 @media (max-width: 380px) { .site-top nav a { padding-inline: 3px; font-size: 14.5px; } }
+
+/* A click or a tap blows, so the button for it shows only for the keyboard */
+.part:first-child .sky .ph-button:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+/* The first card: small, and smaller still */
+.first { position: relative; } .part .first h1 { font-size: clamp(25px, 3vw, 31px); padding-inline-end: 44px; } .first .lead { margin-block: 0 16px; } .first .ph-tabs { margin-top: 18px; }
+.fold { position: absolute; top: 14px; inset-inline-end: 14px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+.fold:hover { background: color-mix(in srgb, var(--ph-text) 8%, transparent); } :is(.fold, .onward):focus-visible { outline: 3px solid var(--ph-focus); outline-offset: 2px; }
+.onward { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 8px 0 -14px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.part .small-card.first { width: auto; max-width: 100%; } .small-card.first .ph-card-content { padding: 12px 20px; gap: 0; } .part .small-card.first h1 { font-size: clamp(14px, 4.2vw, 18px); line-height: 26px; margin: 0; white-space: nowrap; } .small-card .fold { top: 3px; inset-inline-end: 8px; }
+@media (max-width: 760px) { .part:first-child.part:first-child { min-height: calc(100svh - 124px); } }

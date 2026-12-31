@@ -67,7 +67,7 @@ A scene is a picture and two short films, so it costs the browser very little. I
 | `shape` | `wide` or `tall`. Left out, it goes by the screen; say it when the box has another shape |
 | `label` | What the picture shows. Leave it out for decoration |
 
-The films go round without an end, so give people a switch that sets `moving` to `false` (WCAG 2.2.2).
+The films go round without an end, so give people a switch that sets `moving` to `false` (WCAG 2.2.2). To fold a scene open again, change its `key`.
 
 The scenes are drawn in `paper-demo/` and filmed with `tools/record-scene.mjs`.
 

@@ -91,15 +91,16 @@ const about: Record<SceneName, string> = { village: 'Village', mountain: 'Snow m
 const parts = ['wide-1440.webp', 'wide-2560.webp', 'wide-open.mp4', 'wide-loop.mp4', 'tall-1080.webp', 'tall-open.mp4', 'tall-loop.mp4'];
 
 function Scenes({ first }: { first: SceneName }) {
-  const [name, setName] = useState(first), [moving, setMoving] = useState(movesAtFirst);
+  const [name, setName] = useState(first), [moving, setMoving] = useState(movesAtFirst), [run, setRun] = useState(0);
   return (
     <div className="stack">
       <Card title="Scenes" headingLevel={1} layers={2}><p className="lead">Six paper worlds that fold open by themselves. Use one alone: it needs no theme, no style sheet and no other component.</p></Card>
       <div className="play">
-        <Card title="Try it" className="stage"><Scene key={name} name={name} files="./scenes" shape="wide" moving={moving} label={about[name]} className="preview" /></Card>
+        <Card title="Try it" className="stage"><Scene key={`${name} ${run}`} name={name} files="./scenes" shape="wide" moving={moving} label={about[name]} className="preview" /></Card>
         <Card title="Change it" className="knobs">
           <Select label="Scene" options={sceneNames.map((value) => ({ value: value as string, label: about[value] }))} value={name} onChange={(value) => setName(value as SceneName)} />
           <Switch label="Moving" on={moving} onChange={setMoving} />
+          <div><Button variant="secondary" onClick={() => { setMoving(true); setRun((now) => now + 1); }}>Replay</Button></div>
         </Card>
         <Card title="Use it" className="use">
           <p>1. Save these seven files in <code>public/scenes</code> of your project. They are kept out of the package, so that nobody loads films they do not use.</p>
@@ -108,7 +109,7 @@ function Scenes({ first }: { first: SceneName }) {
           <Code label={`Code for the scene ${about[name]}`}>{`import { Scene } from 'paperhill-ui/scene';\n\n<Scene name="${name}"${moving ? '' : ' moving={false}'} style={{ height: 480 }}>\n  <h1>Your words on top</h1>\n</Scene>`}</Code>
           <p>Behind a whole page:</p>
           <Code label="Code for a scene behind the page">{`<Scene name="${name}" style={{ position: 'fixed', inset: 0, zIndex: -1 }} />`}</Code>
-          <p>It shows a picture first and rests when it is out of sight. For people who asked for less motion, it stays a picture. Give everyone else a switch too: set <code>moving</code> to false to stop it.</p>
+          <p>It shows a picture first and rests when it is out of sight. For people who asked for less motion, it stays a picture. Give everyone else a switch too: set <code>moving</code> to false to stop it. To fold it open again, change its <code>key</code>.</p>
         </Card>
       </div>
     </div>

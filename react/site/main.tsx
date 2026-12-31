@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import '../styles/styles.css';
 import '../paper/paper.css';
 import './site.css';
-import { Badge, Button, Card, Icon, Link, Notice, NumberField, Popover, RadioGroup, SegmentedControl, Select, Spinner, Switch, Tabs, TextField, ThemeProvider, contrast, createTheme, palettes, type ButtonColor, type Theme } from '../src';
+import { Badge, Button, Card, Drawer, Icon, IconButton, Link, Notice, NumberField, Popover, RadioGroup, SegmentedControl, Select, Spinner, Switch, Tabs, TextField, ThemeProvider, contrast, createTheme, palettes, type ButtonColor, type Theme } from '../src';
 import { Hills } from '../paper';
 import { Gallery } from '../demo/gallery';
 import { Scene, sceneNames, type SceneName } from '../src/Scene';
@@ -192,23 +192,37 @@ function Scenes({ first }: { first: SceneName }) {
 
 const groups = [...new Set(specs.map((spec) => spec.group))];
 
-function Components({ name }: { name: string }) {
-  const spec = specs.find((one) => one.name.toLowerCase() === name.toLowerCase()) ?? specs[0]!;
+function ComponentList({ here, onPick }: { here: Spec; onPick?: () => void }) {
   const [query, setQuery] = useState('');
   const found = specs.filter((one) => one.name.toLowerCase().includes(query.trim().toLowerCase()));
   return (
+    <>
+      <TextField label="Find" value={query} onChange={setQuery} />
+      {groups.map((group) => {
+        const some = found.filter((one) => one.group === group);
+        return some.length > 0 && <div key={group}><h3>{group}</h3><ul>{some.map((one) => <li key={one.name}><a href={`#/components/${one.name}`} aria-current={one === here ? 'page' : undefined} onClick={onPick}>{one.name}</a></li>)}</ul></div>;
+      })}
+      {found.length === 0 && <p>No component has this name.</p>}
+    </>
+  );
+}
+
+function Components({ name }: { name: string }) {
+  const at = Math.max(0, specs.findIndex((one) => one.name.toLowerCase() === name.toLowerCase())), spec = specs[at]!;
+  const [open, setOpen] = useState(false), close = () => setOpen(false);
+  const beside = (step: number) => specs[(at + step + specs.length) % specs.length]!;
+  return (
     <div className="columns">
-      <Card title="Components" className="side">
-        <div className="small"><Select label="Component" options={specs.map((one) => ({ value: one.name, label: one.name }))} value={spec.name} onChange={(next) => go(`/components/${next}`)} /></div>
-        <nav aria-label="Components" className="large">
-          <TextField label="Find" value={query} onChange={setQuery} />
-          {groups.map((group) => {
-            const here = found.filter((one) => one.group === group);
-            return here.length > 0 && <div key={group}><h3>{group}</h3><ul>{here.map((one) => <li key={one.name}><a href={`#/components/${one.name}`} aria-current={one === spec ? 'page' : undefined}>{one.name}</a></li>)}</ul></div>;
-          })}
-          {found.length === 0 && <p>No component has this name.</p>}
-        </nav>
-      </Card>
+      {/* On a narrow screen the list lies behind a button, in a strip that looks like the one above it, not like a form. */}
+      <nav aria-label="Components, short" className="small ways">
+        <i className="ph-cut strip" aria-hidden="true" />
+        <Button variant="secondary" onClick={() => setOpen(true)}><Icon name="menu" />All components</Button>
+        <span aria-hidden="true">{at + 1} / {specs.length}</span>
+        <IconButton label={`Back to ${beside(-1).name}`} icon="left" onClick={() => go(`/components/${beside(-1).name}`)} />
+        <IconButton label={`On to ${beside(1).name}`} icon="right" onClick={() => go(`/components/${beside(1).name}`)} />
+      </nav>
+      <Drawer open={open} title="Components" onClose={close} className="side"><nav aria-label="All components"><ComponentList here={spec} onPick={close} /></nav></Drawer>
+      <Card title="Components" className="side large"><nav aria-label="Components"><ComponentList here={spec} /></nav></Card>
       <div className="stack">
         <Card title={spec.name} headingLevel={1} layers={2}><p className="lead">{spec.text}</p></Card>
         <Playground key={spec.name} spec={spec} />

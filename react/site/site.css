@@ -94,7 +94,7 @@ pre:focus-visible, .theme:focus-visible, .own input:focus-visible { outline: 3px
 .gallery > div:not(.wide) { display: flex; flex-direction: column; gap: 48px; }
 .gallery .wide { grid-column: 1 / -1; }
 
-@media (max-width: 1000px) { .columns, .play { grid-template-columns: minmax(0, 1fr); } .small { display: block; } .large { display: none; } }
+@media (max-width: 1000px) { .columns, .play { grid-template-columns: minmax(0, 1fr); } .small.ways { display: flex; } .large { display: none; } }
 @media (max-width: 760px) { .site-top { flex-wrap: wrap; gap: 0 16px; padding: 8px 18px 12px; } .brand { flex: 1; } .site-top nav { order: 1; flex: 1 0 100%; margin-inline: -8px; } .site-top nav { gap: 0; justify-content: space-between; flex-wrap: wrap; } .site-top nav a { padding: 8px 6px; white-space: nowrap; } .site-top nav a:first-child { display: none; } .part { align-items: stretch !important; padding-block: 46svh 24px; } .part:first-child { min-height: calc(100svh - 170px); padding-top: 34svh; } .part .ph-card { width: auto; } .story.flat .part { padding: 0; } }
 @media (max-width: 500px) { .page { padding: 12px 18px 40px; } .example { min-height: 140px; } }
 
@@ -134,3 +134,9 @@ pre:focus-visible, .theme:focus-visible, .own input:focus-visible { outline: 3px
 @keyframes arrive { from { opacity: 0; } }
 .rises .part:first-child .ph-card:focus-within { animation: none; }
 @media (prefers-reduced-motion: reduce) { .part:first-child .ph-card, .rises .part:first-child .ph-card, .part:first-child .sky { animation: none; transition: none; } }
+
+/* The way to the other components on a narrow screen */
+.ways { position: sticky; top: 8px; z-index: 4; align-items: center; gap: 8px; margin: -4px -6px 0; padding: 8px 10px 10px; color: var(--ph-text); }
+.ways > :not(.strip) { position: relative; } .ways .strip { inset: 0; border-radius: 8px; border: 0; box-shadow: 0 1px 0 rgb(60 34 14 / .4), 0 4px 8px rgb(60 34 14 / .28); }
+.ph-paper .ways .strip { inset: 0; } .ways span { flex: 1; text-align: center; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.ways .ph-button { white-space: nowrap; padding-inline: 14px; } .ways ~ .stack { min-width: 0; } @media (max-width: 1000px) { .columns { gap: 28px; } }

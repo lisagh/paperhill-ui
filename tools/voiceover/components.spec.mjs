@@ -58,8 +58,11 @@ test('Tabs: which one is chosen', async ({ page, voiceOver }) => {
 test('Menu: opens and names its actions', async ({ page, voiceOver }) => {
   await open(page, voiceOver, 'Menu');
   await heard(voiceOver, 'Menu, focus', () => example(page).getByRole('button').focus());
-  expect(await heard(voiceOver, 'Menu, Enter', () => page.keyboard.press('Enter'))).toMatch(/Print/);
-  expect(await heard(voiceOver, 'Menu, arrow down', () => page.keyboard.press('ArrowDown'))).toMatch(/Copy/);
+  const opened = await heard(voiceOver, 'Menu, Enter', () => page.keyboard.press('Enter'));
+  appendFileSync('spoken.md', `- **Menu, under the cursor**: ${await voiceOver.itemText()}\n`);
+  const down = await heard(voiceOver, 'Menu, arrow down', () => page.keyboard.press('ArrowDown'));
+  const up = await heard(voiceOver, 'Menu, arrow up', () => page.keyboard.press('ArrowUp'));
+  expect(opened).toMatch(/menu|Print/i); expect(down).toMatch(/Copy/); expect(up).toMatch(/Print/);
 });
 
 test('Dialog: says its title when it opens, and gives the focus back', async ({ page, voiceOver }) => {

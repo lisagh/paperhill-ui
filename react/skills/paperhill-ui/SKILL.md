@@ -72,7 +72,7 @@ for part in wide-1440.webp wide-2560.webp wide-open.mp4 wide-loop.mp4 tall-1080.
 
 ## 4. Choose the component
 
-`Rating`, `FileUpload`, `NavBar`, `Hero`, `Carousel` and `Timeline` need version 0.3.0 or later. `Ticket`, `Leaflet`, `Stamp`, `Envelope`, `BarChart`, `SignatureField`, `DayLeaf` and `PunchCard` need 0.4.0; if the installed version does not have them, say so and do not imitate them.
+`Rating`, `FileUpload`, `NavBar`, `Hero`, `Carousel` and `Timeline` need version 0.3.0 or later. `Ticket`, `Leaflet`, `Stamp`, `Envelope`, `BarChart`, `SignatureField`, `DayLeaf` and `PunchCard` need 0.5.0; if the installed version does not have them, say so and do not imitate them.
 
 | Need | Use |
 |---|---|

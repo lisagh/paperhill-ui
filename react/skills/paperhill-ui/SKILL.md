@@ -1,11 +1,11 @@
 ---
 name: paperhill-ui
-description: Build React interfaces with Paperhill UI (the package paperhill-ui), 47 accessible components with an optional cut-paper style. Use when a project imports this package, or when someone asks for Paperhill UI, or asks to install it, add its forms, dialogs, menus or tables, turn on the paper style, change its colors or theme, or show one of its animated paper scenes.
+description: Build React interfaces with Paperhill UI (the package paperhill-ui), 55 accessible components with an optional cut-paper style. Use when a project imports this package, or when someone asks for Paperhill UI, or asks to install it, add its forms, dialogs, menus or tables, turn on the paper style, change its colors or theme, or show one of its animated paper scenes.
 ---
 
 # Paperhill UI for React
 
-47 components for React 18 and 19, on the web only. Two looks: plain, or cut and layered paper. No dependencies except React.
+55 components for React 18 and 19, on the web only. Two looks: plain, or cut and layered paper. No dependencies except React.
 
 ## 1. Install
 
@@ -72,7 +72,7 @@ for part in wide-1440.webp wide-2560.webp wide-open.mp4 wide-loop.mp4 tall-1080.
 
 ## 4. Choose the component
 
-`Rating`, `FileUpload`, `NavBar`, `Hero`, `Carousel` and `Timeline` need version 0.3.0 or later.
+`Rating`, `FileUpload`, `NavBar`, `Hero`, `Carousel` and `Timeline` need version 0.3.0 or later. `Ticket`, `Leaflet`, `Stamp`, `Envelope`, `BarChart`, `SignatureField`, `DayLeaf` and `PunchCard` need 0.4.0; if the installed version does not have them, say so and do not imitate them.
 
 | Need | Use |
 |---|---|
@@ -102,6 +102,14 @@ for part in wide-1440.webp wide-2560.webp wide-open.mp4 wide-loop.mp4 tall-1080.
 | Rows | `List` (`items: { title, detail?, start?, href? or onClick? }[]`), `Table` (`columns`, `rows` with an `id`, `sort`, `onSort`) |
 | Cards to look through | `Carousel` (`label`, `slides: { title, content }[]`). Do not hide something important in it |
 | A career, the plan of a day | `Timeline` (`label`, `items: { time, title, content? }[]`, `headingLevel`) |
+| A seat, coupon or collection, used once | `Ticket` (`title`, `stub`, `action`, `done`, `torn`, `onTear`) |
+| A short guide in 3 or 4 parts | `Leaflet` (`panels: { title, content }[]`, `words`). For questions and answers, use `Accordion` |
+| Done, and it will not change | `Stamp` (`detail`, `ink`: accent, danger, text). For a state that still changes, use `Badge` |
+| One message that deserves a moment | `Envelope` (`title` on the outside). Never for something a person must not miss |
+| Compare a few amounts | `BarChart` (`title`, `bars: { label, value }[]`, `mark` for the one that matters, `format`) |
+| A signature | `SignatureField` (`name`, `onChange` gives `{ drawn }` or `{ typed }`) |
+| One date, large | `DayLeaf` (`date`, children). To choose a date, use `DatePicker` |
+| Visits or lessons, counted | `PunchCard` (`title`, `value`, `max`, `reward`) |
 | Small things | `Badge` (`tone`), `Tag`, `TagGroup`, `Avatar` (`name`, `src`), `Icon` (`name`) |
 
 Every prop is in the package's types, `dist/types/react/src/*.d.ts`. Read them instead of guessing; props of MUI or shadcn/ui do not work here.
@@ -117,6 +125,7 @@ Every prop is in the package's types, `dist/types/react/src/*.d.ts`. Read them i
 - **Keep `Toast` in the page all the time** and change its `message`; do not add and remove the component. A screen reader may miss it otherwise.
 - **Keep `Dialog` and `Drawer` in the page too**, and change `open`. They handle the focus and the Escape key.
 - **`headingLevel`** of Card and Accordion must fit the page outline. It does not change the look.
+- **Do not decorate.** Use a paper component only where its action is true: a `Ticket` for something used once, a `Stamp` for something final. One or two on a page. No rows of three equal cards with icons, no gradients, no invented numbers or quotes.
 - Buttons say what happens ("Save changes"), not "OK" or "Submit".
 
 ## Example

@@ -21,6 +21,7 @@ Both versions follow the same rules. The React version leaves more to the browse
 | Dialog, Drawer | Tab stays inside. Escape closes. The focus returns to what opened it |
 | Popover, DatePicker | The focus moves in. Escape closes and gives it back |
 | Tooltip | Shows on keyboard focus. Escape hides it, also when only the pointer is there |
+| SignatureField | Drawing needs a pointer. The button beside it changes to a text field for the name, which needs only the keyboard |
 
 ## What came from reading other libraries
 

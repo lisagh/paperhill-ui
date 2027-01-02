@@ -6,7 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as library from '../src';
 import {
   Accordion, Avatar, Badge, Breadcrumbs, Button, Calendar, Card, Checkbox, Combobox, DatePicker, Dialog, Divider, Drawer, EmptyState, IconButton, Link, List, Menu, Notice, NumberField, Pagination,
-  Carousel, FileUpload, Hero, NavBar, Rating, Timeline, Popover, ProgressBar, RadioGroup, SearchField, SegmentedControl, Select, Skeleton, Slider, Spinner, Steps, Switch, Table, Tabs, Tag, TagGroup, TextArea, TextField, ThemeProvider, Toast, Tooltip,
+  Carousel, FileUpload, Hero, NavBar, Rating, Timeline, BarChart, DayLeaf, Envelope, Leaflet, PunchCard, SignatureField, Stamp, Ticket, Popover, ProgressBar, RadioGroup, SearchField, SegmentedControl, Select, Skeleton, Slider, Spinner, Steps, Switch, Table, Tabs, Tag, TagGroup, TextArea, TextField, ThemeProvider, Toast, Tooltip,
   contrast, createTheme, palettes, type Theme,
 } from '../src';
 
@@ -51,6 +51,14 @@ const all: [string, ReactElement, (() => void)?][] = [
   ['Hero', <Hero title="Fold" text="Every Saturday." background={<img src="a.webp" alt="" />} actions={<Button>Join</Button>} />],
   ['Carousel', <Carousel label="Classes" slides={[{ title: 'Boat', content: <p>Boat</p> }, { title: 'Crane', content: <p>Crane</p> }]} />],
   ['Timeline', <Timeline label="Day" headingLevel={2} items={[{ time: '9:30', title: 'Doors open', content: <p>Tea</p> }, { time: '10:00', title: 'Fold' }]} />],
+  ['Ticket', <><Ticket headingLevel={2} title="Class" stub="Seat 2"><p>Saturday</p></Ticket><Ticket headingLevel={2} title="Talk" stub="Seat 3" defaultTorn /></>],
+  ['Leaflet', <Leaflet headingLevel={2} panels={[{ title: 'Cover', content: <p>One</p> }, { title: 'Inside', content: <p>Two</p> }]} />, () => fireEvent.click(screen.getByRole('button'))],
+  ['Stamp', <Stamp detail="6 Feb">Paid</Stamp>],
+  ['Envelope', <Envelope headingLevel={2} title="For Ines"><p>Dear Ines</p></Envelope>, () => fireEvent.click(screen.getByRole('button'))],
+  ['BarChart', <BarChart title="Sheets" mark="Kozo" bars={[{ label: 'Kraft', value: 4 }, { label: 'Kozo', value: 0 }]} />],
+  ['SignatureField', <><SignatureField label="Sign" help="In ink" required /><SignatureField label="Again" error="Sign here." /><SignatureField label="Off" disabled /></>, () => fireEvent.click(screen.getAllByRole('button', { name: 'Type my name' })[0]!)],
+  ['DayLeaf', <DayLeaf date="2027-02-06"><p>Class</p></DayLeaf>],
+  ['PunchCard', <PunchCard title="Classes" value={3} reward="One free" />],
   ['Tabs', <Tabs label="Product" tabs={[{ value: 'a', label: 'About', content: <p>Text</p> }, { value: 'b', label: 'Care', content: null }]} />],
   ['Accordion', <Accordion headingLevel={2} defaultOpen={[0]} items={[{ title: 'When?', content: <p>Soon.</p> }, { title: 'Where?', content: null }]} />],
   ['Breadcrumbs', <Breadcrumbs items={[{ label: 'Shop', href: '#shop' }, { label: 'Paper', href: '#paper' }]} />],
@@ -68,8 +76,8 @@ const all: [string, ReactElement, (() => void)?][] = [
   ['Table', <Table title="Orders" sort={{ key: 'n', down: false }} onSort={none} columns={[{ key: 'id', label: 'Order' }, { key: 'n', label: 'Sheets', sortable: true }]} rows={[{ id: 'A1', n: 3 }]} />],
 ];
 
-it('has the 41 components of the React Native library and six for web pages', () => {
-  expect(Object.keys(library).filter((name) => /^[A-Z]/.test(name) && name !== 'ThemeProvider')).toHaveLength(47);
+it('has the 41 components of the React Native library, six for web pages and eight that only paper can do', () => {
+  expect(Object.keys(library).filter((name) => /^[A-Z]/.test(name) && name !== 'ThemeProvider')).toHaveLength(55);
 });
 
 it('has all of them, and every palette, in the skill for AI assistants', () => {
@@ -554,5 +562,97 @@ describe('FileUpload', () => {
     expect(screen.getAllByRole('listitem').map((one) => one.textContent)).toEqual(['b.png10 bytes']);
     act(() => document.forms[0]!.reset());
     expect(screen.queryByRole('listitem')).toBeNull();
+  });
+});
+
+describe('Ticket', () => {
+  it('is torn once, says so, and keeps the focus', () => {
+    const tear = vi.fn();
+    render(<Ticket title="Class" stub="Seat 2" done="Checked in" onTear={tear} />);
+    focus(screen.getByRole('button', { name: 'Tear off' }));
+    fireEvent.click(screen.getByRole('button'));
+    const after = screen.getByRole('button', { name: 'Checked in' });
+    expect(document.activeElement).toBe(after);
+    fireEvent.click(after);
+    expect(tear).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('status').textContent).toBe('Class: Checked in');
+  });
+  it('waits for its parent', () => {
+    render(<Ticket title="Class" stub="Seat 2" torn={false} />);
+    fireEvent.click(screen.getByRole('button'));
+    expect(screen.getByRole('button', { name: 'Tear off' })).toBeTruthy();
+  });
+});
+
+describe('Leaflet and Envelope', () => {
+  it('hide what is inside until they are opened', () => {
+    render(<><Leaflet panels={[{ title: 'Cover', content: null }, { title: 'Inside', content: null }]} /><Envelope title="For Ines"><p>Dear Ines</p></Envelope></>);
+    expect(screen.queryByText('Inside')).toBeNull();
+    expect(screen.queryByRole('group')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Unfold' })); fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    expect(screen.getByText('Inside')).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'For Ines' }).textContent).toBe('Dear Ines');
+    fireEvent.click(screen.getByRole('button', { name: 'Fold up', expanded: true }));
+    expect(screen.queryByText('Inside')).toBeNull();
+  });
+});
+
+describe('BarChart', () => {
+  it('can be read as a list, and survives only zeros', () => {
+    render(<BarChart title="Sheets" format={(v) => `${v} g`} bars={[{ label: 'Kraft', value: 0 }, { label: 'Kozo', value: 0 }]} />);
+    expect(screen.getAllByRole('listitem').map((one) => one.textContent)).toEqual(['Kraft: 0 g', 'Kozo: 0 g']);
+    expect(document.querySelector<HTMLElement>('.ph-bar')!.style.width).not.toContain('NaN');
+  });
+});
+
+describe('SignatureField', () => {
+  const sent = () => new FormData(document.forms[0]!).get('sign');
+  it('takes a drawing, which can be cleared', () => {
+    const change = vi.fn();
+    render(<form><SignatureField label="Sign" name="sign" onChange={change} /></form>);
+    const pad = document.querySelector<SVGSVGElement>('.ph-sign-paper svg')!;
+    pad.getBoundingClientRect = () => ({ left: 0, top: 0, width: 300, height: 90 }) as DOMRect;
+    const point = (type: string, x: number, y: number) => act(() => { const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 }); Object.defineProperties(event, { isPrimary: { value: true }, pointerId: { value: 1 } }); pad.dispatchEvent(event); });
+    point('pointerdown', 10, 10); point('pointermove', 20, 30); point('pointerup', 20, 30);
+    expect(change).toHaveBeenCalledTimes(1);
+    expect(change.mock.lastCall![0].drawn).toContain('M20.0 20.0l0 .1L40.0 60.0');
+    expect(sent()).toContain('<svg');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(change).toHaveBeenLastCalledWith(undefined);
+    expect(sent()).toBe('');
+  });
+  it('takes a typed name instead, and empties with the form', () => {
+    const change = vi.fn();
+    render(<form><SignatureField label="Sign" name="sign" onChange={change} /></form>);
+    fireEvent.click(screen.getByRole('button', { name: 'Type my name' }));
+    const box = screen.getByRole('textbox', { name: 'Sign: your full name' });
+    expect(document.activeElement).toBe(box);
+    fireEvent.change(box, { target: { value: 'Ana Silva ' } });
+    expect(change).toHaveBeenLastCalledWith({ typed: 'Ana Silva' });
+    expect(sent()).toBe('Ana Silva');
+    act(() => document.forms[0]!.reset());
+    expect(sent()).toBe('');
+  });
+});
+
+describe('DayLeaf and PunchCard', () => {
+  it('say the whole date, and tear off the old leaf', () => {
+    const { rerender } = render(<DayLeaf date="2027-02-06" />);
+    expect(document.querySelector('time .ph-spoken')!.textContent).toBe('Saturday, February 6, 2027');
+    rerender(<DayLeaf date="2027-02-13" />);
+    expect(document.querySelector('.ph-leaf-gone')!.textContent).toContain('6');
+    rerender(<DayLeaf date="2027-02-06" />);
+    expect(document.querySelector('.ph-leaf-gone')).toBeNull();
+  });
+  it('drop a round piece only for the new holes', () => {
+    const { rerender } = render(<PunchCard title="Classes" value={3} />);
+    expect(document.querySelectorAll('[data-new]').length).toBe(0);
+    rerender(<PunchCard title="Classes" value={5} />);
+    expect(document.querySelectorAll('[data-new]').length).toBe(2);
+  });
+  it('never punch more holes than there are', () => {
+    render(<PunchCard title="Classes" value={12} max={8} />);
+    expect(screen.getByText('8 of 8')).toBeTruthy();
+    expect(document.querySelectorAll('[data-punched]').length).toBe(8);
   });
 });

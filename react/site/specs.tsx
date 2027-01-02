@@ -87,10 +87,18 @@ function TableExample({ v }: { v: Values }) {
   const rows = [...orders].sort((a, b) => { const [x, y] = [a, b].map((row) => row[sort.key as keyof typeof row]) as [string | number, string | number]; return (x < y ? -1 : 1) * (sort.down ? -1 : 1); });
   return <UI.Table title={String(v.title)} sort={sort} onSort={setSort} rows={rows} columns={[{ key: 'id', label: 'Order', sortable: true }, { key: 'item', label: 'Item', sortable: true }, { key: 'count', label: 'Sheets', align: 'right', sortable: true }]} />;
 }
+function DayExample({ v }: { v: Values }) {
+  const [weeks, setWeeks] = useState(0), date = new Date(Date.UTC(2027, 1, 6 + weeks * 7)).toISOString().slice(0, 10);
+  return <div className="stack"><UI.DayLeaf date={date}><strong>{v.title}</strong><p>{v.text}</p></UI.DayLeaf><div><UI.Button variant="secondary" onClick={() => setWeeks(weeks + 1)}>Next class</UI.Button></div></div>;
+}
+function PunchExample({ v }: { v: Values }) {
+  const [more, setMore] = useState(0), max = Number(v.max), value = Math.min(max, Number(v.value) + more);
+  return <div className="stack"><UI.PunchCard title={String(v.title)} value={value} max={max} reward={String(v.reward)} /><div><UI.Button variant="secondary" disabled={value >= max} onClick={() => setMore(more + 1)}>Punch one</UI.Button></div></div>;
+}
 const own = (name: string, group: string, about: string, controls: Record<string, Control>, show: Spec['show'], code: Spec['code']): Spec => ({ name, group, text: about, controls, show, code });
 const q = (value: Value) => attribute('x', String(value)).slice(2);
 
-const actions = 'Actions', forms = 'Forms', navigation = 'Navigation', over = 'Over the page', feedback = 'Feedback', content = 'Content';
+const actions = 'Actions', forms = 'Forms', navigation = 'Navigation', over = 'Over the page', feedback = 'Feedback', content = 'Content', made = 'Only in paper';
 
 export const specs: Spec[] = [
   easy({ name: 'Button', group: actions, text: 'Does something on this page. The words say what will happen.', inside: 'children', controls: {
@@ -169,6 +177,27 @@ export const specs: Spec[] = [
     (v) => `const [sort, setSort] = useState<Sort>({ key: 'count', down: true });\n\n<Table\n  title=${q(v.title!)}\n  sort={sort}\n  onSort={setSort}\n  columns={[\n    { key: 'id', label: 'Order', sortable: true },\n    { key: 'count', label: 'Sheets', align: 'right', sortable: true },\n  ]}\n  rows={[\n    { id: 'A-104', count: 12 },\n    { id: 'A-106', count: 7 },\n  ]}\n/>`),
   easy({ name: 'Divider', group: content, text: 'A dashed line between two parts.' }),
   easy({ name: 'Icon', group: content, text: 'A small sign in the color of the text around it. Put it beside words.', controls: { name: { type: 'choice', label: 'Name', options: icons, start: 'calendar' } } }),
+
+  own('Ticket', made, 'For something that is used once. The stub comes off along the holes.', { title: text('Title', 'Bookbinding with one thread'), stub: text('On the stub', 'Table 4, seat 2'), action: text('Button', 'Tear off'), done: text('Afterwards', 'Checked in') },
+    (v) => <div style={{ width: '100%' }}><UI.Ticket title={String(v.title)} stub={String(v.stub)} action={String(v.action)} done={String(v.done)}><p>Saturday 6 February, 10:00 to 12:30<br />Back room, 14 Mill Lane</p><p>Bring an apron. We have the needles.</p></UI.Ticket></div>,
+    (v) => tag('Ticket', [attribute('title', v.title!), attribute('stub', v.stub!), attribute('action', v.action!), attribute('done', v.done!), 'onTear={checkIn}'], '<p>Saturday 6 February, 10:00 to 12:30</p>\n<p>Bring an apron. We have the needles.</p>')),
+  easy({ name: 'Leaflet', group: made, text: 'One sheet, folded like a map. On a phone it opens downwards.', controls: { headingLevel: count('Heading level', 3, 2, 6, 3) },
+    props: { panels: [{ title: 'How to care for a cutting mat', content: <p>It heals itself, if you let it.</p> }, { title: 'After each use', content: <p>Brush the fibers out of the cuts. Then wipe it with cold water.</p> }, { title: 'Never', content: <p>Leave it in the sun or under a hot cup. It bends, and it stays bent.</p> }, { title: 'After two years', content: <p>Turn it over. The back is as good as new.</p> }] },
+    fixed: ["panels={[\n    { title: 'How to care for a cutting mat', content: <p>It heals itself, if you let it.</p> },\n    { title: 'After each use', content: <p>Brush the fibers out of the cuts.</p> },\n    { title: 'Never', content: <p>Leave it in the sun.</p> },\n  ]}"] }),
+  own('Stamp', made, 'Something was done and will not change. For a state that still changes, use a Badge.', { children: text('Words', 'Paid'), detail: text('Second line', '6 Feb 2027'), ink: pick('Ink', ['accent', 'danger', 'text'], 'accent', 'danger'), tilt: count('Tilt', -8, -15, 15, -6) },
+    (v) => <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, width: '100%' }}><p>Invoice 231<br />40 sheets of kozo, 45 g<br /><strong>€62.00</strong></p><UI.Stamp key={String(v.ink)} detail={String(v.detail)} ink={v.ink as 'text'} tilt={Number(v.tilt)}>{String(v.children)}</UI.Stamp></div>,
+    (v) => tag('Stamp', [...(v.detail ? [attribute('detail', v.detail)] : []), ...(v.ink === 'accent' ? [] : [attribute('ink', v.ink!)]), ...(v.tilt === -6 ? [] : [`tilt={${v.tilt}}`])], child(String(v.children)))),
+  own('Envelope', made, 'One message that deserves a moment. The outside says what it is.', { title: text('On the outside', 'For Ines, about the exhibition') },
+    (v) => <div style={{ width: '100%' }}><UI.Envelope title={String(v.title)}><p>Dear Ines,</p><p>We would like to hang your three paper boats in the front window, from 1 March until Easter.</p><p>Can you bring them on a Thursday?</p><p>Tom, Mill Lane Paper Room</p></UI.Envelope></div>,
+    (v) => tag('Envelope', [attribute('title', v.title!)], '<p>Dear Ines,</p>\n<p>We would like to hang your three paper boats in the front window.</p>')),
+  easy({ name: 'BarChart', group: made, text: 'Strips cut to length, each with its value. Only the one you talk about is strong.', controls: { title: text('Title', 'Sheets used in January'), mark: text('Strong one', 'Kozo, 45 g') },
+    props: { bars: [{ label: 'Kraft, 120 g', value: 412 }, { label: 'Kozo, 45 g', value: 268 }, { label: 'Cotton rag, 300 g', value: 97 }, { label: 'Tracing, 90 g', value: 31 }] },
+    fixed: ["bars={[\n    { label: 'Kraft, 120 g', value: 412 },\n    { label: 'Kozo, 45 g', value: 268 },\n    { label: 'Cotton rag, 300 g', value: 97 },\n  ]}"] }),
+  easy({ name: 'SignatureField', group: made, text: 'Sign with a finger or a mouse, or type the name.', props: { name: 'signature' }, fixed: ['name="signature"'], controls: field('Signature', 'You agree to return the tools on Sunday.') }),
+  own('DayLeaf', made, 'One day on a block of leaves. When a later day comes, the old leaf is torn off.', { title: text('Title', 'Folding for beginners'), text: text('Text', 'Ten o\u2019clock, back room. Two places left.') }, (v) => <DayExample v={v} />,
+    (v) => `<DayLeaf date="2027-02-06">\n  <strong>${child(String(v.title))}</strong>\n  <p>${child(String(v.text))}</p>\n</DayLeaf>`),
+  own('PunchCard', made, 'Counts visits, one hole for each.', { title: text('Title', 'Open studio'), value: count('Punched', 6, 0, 20), max: count('Places', 10, 5, 20, 10), reward: text('When it is full', 'The tenth evening is on us.') }, (v) => <PunchExample v={v} />,
+    (v) => tag('PunchCard', [attribute('title', v.title!), `value={${v.value}}`, ...(v.max === 10 ? [] : [`max={${v.max}}`]), ...(v.reward ? [attribute('reward', v.reward)] : [])])),
 ];
 
 export const startValues = (spec: Spec): Values => Object.fromEntries(Object.entries(spec.controls ?? {}).map(([name, control]) => [name, control.start]));

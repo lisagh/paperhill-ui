@@ -68,7 +68,7 @@ footer { margin-top: 56px; }
 .play { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 36px 44px; align-items: start; }
 .use { grid-column: 1 / -1; }
 /* Wide things get the whole width */
-.play:has(.stage :is(.ph-navbar, .ph-hero)) { grid-template-columns: minmax(0, 1fr); }
+.play:has(.stage :is(.ph-navbar, .ph-hero, .ph-ticket, .ph-leaflet)) { grid-template-columns: minmax(0, 1fr); }
 .stage:not(:has(+ .knobs)) { grid-column: 1 / -1; }
 .example { display: flex; flex-direction: column; justify-content: center; min-height: 240px; min-width: 0; }
 .example > .ph-button, .example > .ph-link, .example > .ph-badge, .example > .ph-tag, .example > .ph-avatar, .example > .ph-calendar, .example > .ph-icon, .example > span { align-self: center; }

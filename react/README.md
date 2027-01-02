@@ -1,6 +1,6 @@
 # Paperhill UI
 
-47 accessible React components made of cut paper, for React 18 and 19. **[See them and try them](https://lisagh.github.io/paperhill-ui/)**
+55 accessible React components made of cut paper, for React 18 and 19. **[See them and try them](https://lisagh.github.io/paperhill-ui/)**
 
 ```sh
 npm install paperhill-ui

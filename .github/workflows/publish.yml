@@ -1,0 +1,65 @@
+# Puts paperhill-ui on npm. Raise "version" in react/package.json on main, and the rest follows: all tests, the package,
+# a try of it in an empty project, and npm. A version that npm already has is left alone.
+# There is no password or token here. npm trusts this file by its name (paperhill-ui on npmjs.com, Settings, Trusted publisher).
+name: Publish
+on:
+  push:
+    branches: [main]
+    paths: [react/package.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: publish
+jobs:
+  look:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      new: ${{ steps.version.outputs.new }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        run: |
+          version=$(jq -r .version react/package.json)
+          code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 "https://registry.npmjs.org/paperhill-ui/$version")
+          case "$code" in
+            404) echo "new=true" >> "$GITHUB_OUTPUT"; echo "$version is new" ;;
+            200) echo "new=false" >> "$GITHUB_OUTPUT"; echo "npm already has $version" ;;
+            *) echo "npm answered $code"; exit 1 ;;
+          esac
+  test:
+    needs: look
+    if: needs.look.outputs.new == 'true'
+    uses: ./.github/workflows/test.yml
+  pack:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build:react
+      - run: node tools/check-package.mjs package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: package/*.tgz
+          if-no-files-found: error
+  # Only this job may speak to npm, and it runs nothing but npm itself.
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: package
+      - run: npm publish ./package/*.tgz --access public

@@ -18,10 +18,17 @@ const films = () => [...document.querySelectorAll('video')].map((video) => video
 it('shows the picture and plays by itself, with the words on top', () => {
   render(<Scene name="coast"><h1>Hello</h1></Scene>);
   expect(document.querySelector('img')!.getAttribute('src')).toBe('/scenes/coast-wide-1440.webp');
-  expect(films()).toEqual(['/scenes/coast-wide-loop.mp4', '/scenes/coast-wide-open.mp4']);
+  expect(films()).toEqual([null, '/scenes/coast-wide-open.mp4']);
   expect(play).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('heading', { name: 'Hello' })).toBeTruthy();
   expect(screen.queryByRole('img')).toBeNull();
+});
+
+it('fetches the second film only when the first is nearly over', () => {
+  render(<Scene name="coast" />);
+  const opening = document.querySelectorAll('video')[1]!, at = (time: number) => { Object.defineProperties(opening, { duration: { configurable: true, value: 8 }, currentTime: { configurable: true, value: time } }); opening.dispatchEvent(new Event('timeupdate')); };
+  at(4); expect(films()[0]).toBeNull();
+  at(6); expect(films()[0]).toBe('/scenes/coast-wide-loop.mp4');
 });
 
 it('stays a picture for someone who asked for less motion, unless the page says otherwise', () => {
@@ -40,7 +47,7 @@ it('stops, goes on, and changes to another scene', () => {
   expect(pause).toHaveBeenCalled();
   expect(films()).toHaveLength(2);
   rerender(<Scene name="forest" files="./s/" shape="tall" moving />);
-  expect(films()).toEqual(['./s/forest-tall-loop.mp4', './s/forest-tall-open.mp4']);
+  expect(films()).toEqual([null, './s/forest-tall-open.mp4']);
   unmount();
   expect(films()).toEqual([]);
 });

@@ -161,3 +161,5 @@ pre:focus-visible, .theme:focus-visible, .own input:focus-visible { outline: 3px
 @media (max-width: 760px) { .part:first-child.part:first-child { min-height: calc(100svh - 124px); } }
 .start-play { position: absolute; top: 24px; right: 0; display: grid; justify-items: end; gap: 8px; } .start-play p { margin: 0; padding: 6px 14px; border-radius: 4px; background: var(--ph-surface); color: var(--ph-text); font-size: 15px; font-weight: 600; }
 @media (max-width: 760px) { .start-play { left: 0; justify-items: center; text-align: center; } }
+/* A step or a template inside the first card of its page. */
+.ph-card-content h2:not(.ph-sheet-head h2) { margin: 0; font-size: 21px; line-height: 1.25; }

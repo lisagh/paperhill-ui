@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 // @ts-expect-error The library does not install react-dom's types, and only the pages need them.
 import { createRoot } from 'react-dom/client';
 // @ts-expect-error The same.
@@ -83,6 +83,10 @@ function ColorField({ value, onChange }: { value: string; onChange: (value: stri
 /* ---- Pages ---- */
 const buttonColors: ButtonColor[] = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'gray'];
 
+/** Small screens get a short first page: what it leaves out is on the page of every component. */
+const small = matchMedia('(max-width: 760px)');
+const useSmall = () => useSyncExternalStore((change) => { small.addEventListener('change', change); return () => small.removeEventListener('change', change); }, () => small.matches);
+
 function Everything() {
   return (
     <Card title={`All ${specs.length} components`} className="everything">
@@ -97,7 +101,7 @@ const ask = "Install paperhill-ui from npm, read its skills/paperhill-ui/SKILL.m
 function Home({ look, theme, onPart, sky }: { look: Look; theme: Theme; onPart: (part: Part) => void; sky?: ReactNode }) {
   const scenic = look.paper && look.theme !== 'own';
   // The card leaves the scene as much room as it can: how to install is one press away, and it folds up to its title.
-  const [small, setSmall] = useState(false), [install, setInstall] = useState(false), more = useId();
+  const brief = useSmall(), [small, setSmall] = useState(false), [install, setInstall] = useState(false), more = useId();
   const first = (
     <Card title="React components made of cut paper" headingLevel={1} layers={small ? 1 : 2} className={small ? 'first small-card' : 'first'}>
       {scenic && <button type="button" className="fold" aria-expanded={!small} aria-controls={more} aria-label="Details" onClick={() => setSmall(!small)}><Icon name={small ? 'plus' : 'minus'} /></button>}
@@ -115,13 +119,17 @@ function Home({ look, theme, onPart, sky }: { look: Look; theme: Theme; onPart: 
   );
   return (
     <Story scenic={scenic} theme={theme} paper={look.paper} sky={sky} onPart={onPart} onStart={() => go('/start')} first={first}>
-      <Everything />
+      {brief ? <Card title={`All ${specs.length} components`}>
+        <p>Buttons, fields, tables, dialogs and more. Try each one, change it and copy its code.</p>
+        <div className="row colors">{buttonColors.map((color) => <Button key={color} color={color} onClick={() => go('/components/Button')}>{color}</Button>)}</div>
+        <div><Button onClick={() => go('/components/Button')}>See all components</Button></div>
+      </Card> : <><Everything />
       <Card title="Eight button colors">
         <p>Strong or soft, the same in every theme.</p>
         <div className="row colors">{buttonColors.map((color) => <Button key={color} color={color}>{color}</Button>)}</div>
         <div className="row colors">{buttonColors.map((color) => <Button key={color} color={color} variant="secondary">{color}</Button>)}</div>
       </Card>
-      <Gallery />
+      <Gallery /></>}
     </Story>
   );
 }
@@ -285,18 +293,16 @@ function Start() {
   return (
     <div className="stack narrow">
       <Card title="Get started" headingLevel={1} layers={2}>
-        <p className="lead">For React 18 and 19, on the web. It needs nothing else.</p>
-      </Card>
-      <Card title="1. Let your AI assistant set it up">
+        <h2>1. Let your AI assistant set it up</h2>
         <p>A skill, a file that tells an assistant how to use the library, does the steps below for you. For Claude Code, add it as a plugin:</p>
         <Code label="Commands to add the skill">{'claude plugin marketplace add lisagh/paperhill-ui\nclaude plugin install paperhill-ui@paperhill'}</Code>
         <p>Then ask, for example: “Make a sign-up form with Paperhill UI. Our color is #2c5f4a.”</p>
       </Card>
-      <Card title="2. Or install it yourself"><Code label="Command to install">npm install paperhill-ui</Code></Card>
+      <Card title="2. Or install it yourself"><p>For React 18 and 19, on the web. It needs nothing else.</p><Code label="Command to install">npm install paperhill-ui</Code></Card>
       <Card title="3. Put it around your app"><Code label="Code to set it up">{`import 'paperhill-ui/styles.css';\nimport 'paperhill-ui/paper.css';   // leave this out for the plain look\nimport { ThemeProvider, palettes } from 'paperhill-ui/theme';\n\n<ThemeProvider theme={palettes.blue} className="ph-paper">\n  <App />\n</ThemeProvider>`}</Code></Card>
       <Card title="What is tested">
         <p>Every component is tested automatically against the WCAG 2.2 A and AA rules that a program can check, and used with a keyboard and a mouse in Chromium, Firefox and WebKit, the engine of Safari.</p>
-        <p>Not tried yet: screen readers and Android.</p>
+        <p>VoiceOver on a Mac reads nine of them in an automatic test. Not tried yet: other screen readers, Android, and people who use a screen reader every day.</p>
       </Card>
     </div>
   );
@@ -308,12 +314,12 @@ const askShop = `Add the paper shop template to this project and fit it to our p
 function Templates() {
   return (
     <div className="stack">
-      <Card title="Templates" headingLevel={1} layers={2}><p className="lead">Whole pages that work. Take one, put in your own words and prices, and go on from there.</p></Card>
-      <Card title="A small shop">
+      <Card title="Templates" headingLevel={1} layers={2}>
         <div className="template">
           <a className="shot" href="./templates/shop/index.html"><img src="./templates/shop.webp" width="1280" height="800" alt="Open the shop: a paper shop on a cutting mat, with lanterns, folded cranes and boats" /></a>
           <div>
-            <p>Products to filter and sort, a basket, and a checkout that says what is missing.</p>
+            <h2>A small shop</h2>
+            <p>A whole page that works: put in your own words and prices. Products to filter and sort, a basket, and a checkout that says what is missing.</p>
             <p>The moving table at the top is made for this shop. You connect your own payment.</p>
             <Button onClick={() => { location.href = './templates/shop/index.html'; }}>Try the shop</Button>
           </div>
